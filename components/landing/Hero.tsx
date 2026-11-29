@@ -51,8 +51,8 @@ export function Hero() {
             variants={fadeUp}
             className="mt-6 text-lg text-neutral-400 md:text-xl"
           >
-            Turn every scan into glowing reviews across Google Reviews —
-            with AI-crafted copy your customers can post in seconds.<br/><br/>
+            Turn every scan into genuine reviews across Google Reviews —
+            with editable AI drafts customers can put in their own words.<br/><br/>
             GlowQR helps local businesses across India collect genuine Google reviews. Customers scan a QR, get review suggestions, edit them, and post in their own words.
           </motion.p>
           <motion.div

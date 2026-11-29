@@ -123,7 +123,6 @@ export function ContactForm() {
           <select value={currentPlan} onChange={e => setCurrentPlan(e.target.value)} className="w-full bg-[var(--bg-secondary)] border border-[var(--border-default)] rounded-xl px-4 py-3 text-sm focus:border-[var(--brand-primary)] outline-none transition-all appearance-none text-[var(--text-primary)]">
             <option>Not a customer yet</option>
             <option>Free Trial</option>
-            <option>Basic Plan</option>
             <option>Premium Plan</option>
           </select>
         </div>

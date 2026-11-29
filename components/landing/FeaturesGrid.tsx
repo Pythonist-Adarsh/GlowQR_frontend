@@ -33,7 +33,7 @@ const features = [
   {
     icon: <Utensils className="w-7 h-7 text-slate-800" />,
     title: 'Smart menus',
-    desc: 'Showcase your top-performing dishes seamlessly while guests review.',
+    desc: 'Show your menu while guests review.',
   },
 ]
 

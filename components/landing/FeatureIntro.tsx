@@ -8,7 +8,7 @@ const cards = [
   {
     icon: <Sparkles className="w-8 h-8 text-slate-800" />,
     title: 'AI review drafts',
-    desc: 'Instant, on-brand suggestions customers can paste in one tap.',
+    desc: 'Draft suggestions appear after the customer chooses their rating and selections — ready to edit in their own words.',
     accent: 'from-slate-100 to-white',
   },
   {

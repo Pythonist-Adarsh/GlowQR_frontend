@@ -30,13 +30,13 @@ export default function TermsPage() {
           <p>GlowQR provides QR code-based tools that help businesses collect AI-assisted Google reviews from their customers, along with analytics, GMB health scoring, and related dashboard features.</p>
 
           <h2 className="text-[var(--text-primary)]">3. Account & Subscription</h2>
-          <p>Access to GlowQR requires business registration on our platform. Subscription plans (Trial, Premium) are billed as described on our Pricing page. Trial access is limited to 3 days.</p>
+          <p>Access to GlowQR requires business registration on our platform. Subscription plans (3-day Free Trial, Premium) are billed as described on our Pricing page. The 3-day free trial includes 5 AI reviews per scan.</p>
 
           <h2 className="text-[var(--text-primary)]">4. Payments</h2>
           <p>Payments are processed securely via Cashfree. All fees are non-refundable except where required by law.</p>
 
           <h2 className="text-[var(--text-primary)]">5. Acceptable Use</h2>
-          <p>You agree not to use GlowQR to generate fake, misleading, or fraudulent reviews, or to violate Google's review policies. GlowQR reserves the right to suspend accounts found violating this clause.</p>
+          <p>You agree not to use GlowQR to generate fake, misleading, or fraudulent reviews, or to violate Google's review policies. In particular, you must not: (a) offer incentives, discounts, or gifts for reviews, pressure customers into leaving positive feedback, or engage in review gating (blocking or hiding negative reviews); (b) enforce staff review quotas; (c) instruct customers to include specific content or staff names; or (d) submit bulk reviews from a single or shared device. GlowQR reserves the right to suspend accounts found violating this clause.</p>
 
           <h2 className="text-[var(--text-primary)]">6. Content Ownership</h2>
           <p>Businesses retain ownership of their menu/service data uploaded to GlowQR. AI-generated review text is provided as a tool to assist customers and is not owned exclusively by either party.</p>

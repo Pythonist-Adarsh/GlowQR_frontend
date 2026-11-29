@@ -11,8 +11,8 @@ const faqs = [
     a: 'No. Customers simply scan the QR code with their phone camera — no app, no login, no signup. They land directly on a page that helps them write and post a Google review in under a minute.',
   },
   {
-    q: 'How does the AI-written review stay authentic and not sound fake?',
-    a: 'The AI drafts a review based on the specific items or services the customer actually used at your business, in their own selected tone. Every review is personalized per customer, never the same text twice, and customers can edit it before posting — so it always sounds genuine and reads naturally on Google.',
+    q: 'How are AI drafts kept genuine?',
+    a: 'The customer chooses their own star rating and visit details before any draft appears. They can edit the suggestion freely and post on Google in their own words, so every review reflects their real experience.',
   },
   {
     q: 'Does GlowQR filter or hide negative reviews?',

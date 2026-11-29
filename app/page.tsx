@@ -42,7 +42,7 @@ export default function Home() {
               "url": "https://www.glowqr.com",
               "offers": {
                 "@type": "Offer",
-                "price": "199",
+                "price": "399",
                 "priceCurrency": "INR"
               }
             },

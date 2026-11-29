@@ -5,14 +5,14 @@ import { Pricing } from '@/components/landing/Pricing'
 import { CheckCircle2 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'GlowQR Pricing: Free Trial and Premium at ₹399/month',
-  description: 'GlowQR pricing for Indian local businesses: 3-day free trial, then Premium at ₹399/month with AI review suggestions, QR with logo, scan heatmap and weekly insights. Cancel anytime.',
+  title: 'GlowQR Pricing: 3-Day Free Trial and Premium at ₹399/month',
+  description: 'GlowQR pricing for Indian local businesses: 3-day free trial with 5 AI reviews per scan, then Premium at ₹399/month with AI review suggestions, QR with logo, scan heatmap and weekly insights. Cancel anytime.',
   alternates: {
     canonical: 'https://www.glowqr.com/pricing',
   },
   openGraph: {
-    title: 'GlowQR Pricing: Free Trial and Premium at ₹399/month',
-    description: 'GlowQR pricing for Indian local businesses: 3-day free trial, then Premium at ₹399/month with AI review suggestions, QR with logo, scan heatmap and weekly insights. Cancel anytime.',
+    title: 'GlowQR Pricing: 3-Day Free Trial and Premium at ₹399/month',
+    description: 'GlowQR pricing for Indian local businesses: 3-day free trial with 5 AI reviews per scan, then Premium at ₹399/month with AI review suggestions, QR with logo, scan heatmap and weekly insights. Cancel anytime.',
   }
 }
 

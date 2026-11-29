@@ -72,7 +72,7 @@ export function Footer() {
         </div>
 
         <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs sm:flex-row w-full">
-          <p>© {new Date().getFullYear()} GlowQR. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} GlowQR. All rights reserved. GlowQR is not affiliated with Google.</p>
           <div className="flex gap-4 text-neutral-500">
             <a href="#" aria-label="Twitter" className="hover:text-white text-lg">
               𝕏

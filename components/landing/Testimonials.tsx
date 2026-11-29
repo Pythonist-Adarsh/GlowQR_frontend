@@ -4,7 +4,17 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { fadeUp, staggerContainer } from '@/lib/animations'
 
-const quotes = [
+const quotes: Array<{
+  name: string
+  role: string
+  businessName: string
+  avatar: string
+  photoUrl: string
+  gradient: string
+  rating: number
+  proof?: boolean
+  quote: string
+}> = [
   {
     name: 'Ramesh Gupta',
     role: 'Restaurant Owner',
@@ -13,7 +23,6 @@ const quotes = [
     photoUrl: '/testimonials/ramesh-gupta.png',
     gradient: 'linear-gradient(135deg, #9B5DE5, #7C3AED)',
     rating: 5,
-    verified: true,
     quote:
       "Since putting up the QR codes, customers actually leave feedback now. It's made a huge difference.",
   },
@@ -25,7 +34,6 @@ const quotes = [
     photoUrl: '/testimonials/priya-mehta.png',
     gradient: 'linear-gradient(135deg, #E85D9C, #9B5DE5)',
     rating: 5,
-    verified: true,
     quote:
       "We used to beg clients for reviews after appointments. Now they just scan while paying. Got more reviews in a week than we did all last month.",
   },
@@ -37,7 +45,6 @@ const quotes = [
     photoUrl: '/testimonials/amit-sharma.png',
     gradient: 'linear-gradient(135deg, #00B4D8, #9B5DE5)',
     rating: 5,
-    verified: true,
     quote:
       "Our front desk was spending too much time following up with patients. This automated the whole process. It's subtle, professional, and patients actually engage with it.",
   },
@@ -49,7 +56,6 @@ const quotes = [
     photoUrl: '/testimonials/anjali-singh.png',
     gradient: 'linear-gradient(135deg, #F72585, #E85D9C)',
     rating: 5,
-    verified: true,
     quote:
       "During rush hours, our staff couldn't ask diners for feedback, so we barely got any online traction. Putting the GlowQR cards on the tables changed everything. The AI drafts make it so easy for people that we've noticed a clear jump in responses. Way less friction.",
   },
@@ -61,7 +67,6 @@ const quotes = [
     photoUrl: '/testimonials/vikram-agarwal.png',
     gradient: 'linear-gradient(135deg, #FF9E00, #9B5DE5)',
     rating: 5,
-    verified: true,
     quote:
       "Managing reputation across three branches was a headache. Feedback was inconsistent and manual follow-ups just weren't working. Setting this up took minutes, and suddenly more customers started leaving feedback without us even asking. It just runs in the background and does its job.",
   },
@@ -73,7 +78,6 @@ const quotes = [
     photoUrl: '/testimonials/vaishnavi.jpg',
     gradient: 'linear-gradient(135deg, #E85D9C, #F72585)',
     rating: 5,
-    verified: true,
     quote: "Thank you so much, Glow QR, for making the review process so easy and seamless for House of Aadayein! It has made it much more convenient for our customers to share their feedback without the hassle of typing everything from scratch. The whole process is quick, simple, and attractive, which has definitely made collecting customer reviews easier for us. Really happy with the experience. Highly recommended for businesses looking to make customer feedback effortless! 🤗",
   },
 ]
@@ -138,7 +142,7 @@ export function Testimonials() {
                 <div>
                   <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
                     <figcaption className="font-semibold text-[var(--text-primary)]">{q.name}</figcaption>
-                    {q.verified && (
+                    {q.proof && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-1.5 py-0.5 text-[10px] font-medium text-green-600 ring-1 ring-inset ring-green-500/20">
                         <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clipRule="evenodd" />
