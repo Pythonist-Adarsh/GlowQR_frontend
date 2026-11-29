@@ -677,9 +677,12 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                   <div className="grid grid-cols-2 gap-y-3 gap-x-4">
                     {[
                       { label: 'Overall', val: ratings.overall },
-                      { label: 'Food', val: ratings.food },
-                      { label: 'Service', val: ratings.service },
-                      { label: 'Atmosphere', val: ratings.atmosphere },
+                      // Bug 6B: sub-ratings only meaningful for food categories on Google
+                      ...(isFoodCategory ? [
+                        { label: 'Food', val: ratings.food },
+                        { label: 'Service', val: ratings.service },
+                        { label: 'Atmosphere', val: ratings.atmosphere },
+                      ] : []),
                     ].map(r => (
                       <div key={r.label} className="flex items-center justify-between">
                         <span className={`text-[11px] font-[600] text-[var(--success-text)]`}>{r.label}</span>
