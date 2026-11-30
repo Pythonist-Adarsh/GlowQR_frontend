@@ -67,6 +67,7 @@ import { GlowLogo } from '@/components/GlowLogo'
 
 const ReviewPageOrchestrator = lazy(() => import('@/components/review/ReviewPageOrchestrator').then(mod => ({ default: mod.ReviewPageOrchestrator })));
 import { API_BASE_URL } from '@/lib/api-config';
+import { getServicePresets, isNonFoodCategory } from '@/lib/categoryServices';
 import { getThemeVariables } from '@/components/review/themeUtils';
 
 // --- Design System Tokens (CSS Variables) ---
@@ -163,28 +164,6 @@ const SectionHeader = ({ children }: { children: string }) => (
     <div className="h-px bg-[var(--color-border-default)] w-full" />
   </div>
 )
-
-const NON_FOOD_CATEGORIES = [
-  'tax / ca firm',
-  'education',
-  'bridal & festive jewellery',
-  'jewellery',
-  'salon',
-  'spa',
-  'gym',
-  'medical',
-  'retail',
-  'hotel',
-  'real_estate',
-  'real estate',
-  'doctor clinic',
-  'grocery/general retail',
-  'dental clinic',
-  'other',
-];
-
-const isNonFoodCategory = (category?: string) =>
-  NON_FOOD_CATEGORIES.includes((category || '').toLowerCase());
 
 // --- Step Content Components ---
 
@@ -761,26 +740,7 @@ const Step4 = ({ data, updateData, onSkip }: any) => {
           <p className="text-xs text-slate-500 mb-2">{isJewelleryCategory || isEducationCategory ? "Add what you offer — helps generate more relevant reviews" : isGymCategory ? "Add the memberships or classes you offer — these help generate more relevant reviews" : isRealEstateCategory ? "Add property types or services — helps generate more relevant reviews" : "Add the services you offer — these help generate more relevant reviews"}</p>
           
           <div className="flex flex-wrap gap-2 mb-4">
-            {(isJewelleryCategory 
-              ? ["Bridal Set", "Necklace Collection", "Ring Collection", "Earrings", "Maang Tikka", "Bangles & Kada", "Custom Jewellery", "Saree & Lehenga"]
-              : isEducationCategory
-              ? ["JEE Preparation", "NEET Coaching", "Class 10 Board Prep", "Class 12 Board Prep", "Spoken English", "Computer Courses", "MBA Entrance", "Foundation Batch"]
-              : isSalonCategory
-              ? ["Haircut & Styling", "Hair Color & Treatment", "Facial & Cleanup", "Waxing & Threading", "Bridal Makeup", "Manicure & Pedicure"]
-              : isGymCategory
-              ? ["Personal Training", "Group Classes (Zumba/Yoga/Aerobics)", "Gym Membership", "Diet & Nutrition Consultation", "CrossFit / Functional Training", "Physiotherapy & Recovery"]
-              : isRealEstateCategory
-              ? ["Residential Sales", "Commercial Leasing", "Property Management", "Rental Properties", "Plots & Land", "Legal & Documentation"]
-              : isDoctorClinicCategory
-              ? ["General Consultation", "Specialist Consultation", "Health Checkup", "Diagnostics", "Teleconsultation", "Prescription Refill"]
-              : isDentalClinicCategory
-              ? ["Teeth Cleaning", "Root Canal", "Teeth Whitening", "Tooth Extraction", "Dental Implants", "Braces & Aligners", "Dental Checkup"]
-              : isGroceryCategory
-              ? ["Daily Groceries", "Fresh Fruits & Veggies", "Dairy & Bakery", "Home Care", "Personal Care", "Snacks & Beverages", "Baby Care"]
-              : isTaxCategory
-              ? ["ITR Filing", "GST Registration", "Company Registration", "Tax Audit", "Accounting & Bookkeeping"]
-              : ["General Services", "Consultation", "Support"]
-            ).map(svc => {
+            {getServicePresets(data.category).map(svc => {
               const currentServices = data.highlightDishes ? data.highlightDishes.split('\n').filter(Boolean) : [];
               const isSelected = currentServices.includes(svc);
               return (
