@@ -164,9 +164,34 @@ const SectionHeader = ({ children }: { children: string }) => (
   </div>
 )
 
+const NON_FOOD_CATEGORIES = [
+  'tax / ca firm',
+  'education',
+  'bridal & festive jewellery',
+  'jewellery',
+  'salon',
+  'spa',
+  'gym',
+  'medical',
+  'retail',
+  'hotel',
+  'real_estate',
+  'real estate',
+  'doctor clinic',
+  'grocery/general retail',
+  'dental clinic',
+  'other',
+];
+
+const isNonFoodCategory = (category?: string) =>
+  NON_FOOD_CATEGORIES.includes((category || '').toLowerCase());
+
 // --- Step Content Components ---
 
-const Step1 = ({ data, updateData }: any) => (
+const Step1 = ({ data, updateData }: any) => {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  return (
   <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
     <InfoBox 
       icon={Info} 
@@ -217,36 +242,54 @@ const Step1 = ({ data, updateData }: any) => (
         placeholder="https://g.page/r/..."
         hint="Find this via Google Maps Share button"
       />
-      <InputField 
-        label="Google Place ID" 
-        badge="production"
-        value={data.placeId} 
-        onChange={(e: any) => updateData({ placeId: e.target.value })} 
-        placeholder="ChIJ..."
-        hint="Links your business to the Places API"
-      />
-      <div className="grid grid-cols-2 gap-4">
-        <InputField 
-          label="Current Rating" 
-          badge="production"
-          type="number"
-          step="0.1"
-          value={data.currentRating} 
-          onChange={(e: any) => updateData({ currentRating: e.target.value })} 
-          hint="Baseline rating"
-        />
-        <InputField 
-          label="Review Count" 
-          badge="production"
-          type="number"
-          value={data.reviewCount} 
-          onChange={(e: any) => updateData({ reviewCount: e.target.value })} 
-          hint="Baseline count"
-        />
+
+      <div className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
+        <button
+          type="button"
+          onClick={() => setShowAdvanced(prev => !prev)}
+          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-100/60 transition-colors"
+        >
+          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+            Advanced (optional)
+          </span>
+          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${showAdvanced ? 'rotate-90' : ''}`} />
+        </button>
+        {showAdvanced && (
+          <div className="p-4 pt-2 space-y-4 border-t border-slate-200/70 bg-white">
+            <InputField 
+              label="Google Place ID" 
+              badge="production"
+              value={data.placeId} 
+              onChange={(e: any) => updateData({ placeId: e.target.value })} 
+              placeholder="ChIJ..."
+              hint="Links your business to the Places API"
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <InputField 
+                label="Current Rating" 
+                badge="production"
+                type="number"
+                step="0.1"
+                value={data.currentRating} 
+                onChange={(e: any) => updateData({ currentRating: e.target.value })} 
+                hint="Baseline rating"
+              />
+              <InputField 
+                label="Review Count" 
+                badge="production"
+                type="number"
+                value={data.reviewCount} 
+                onChange={(e: any) => updateData({ reviewCount: e.target.value })} 
+                hint="Baseline count"
+              />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   </div>
-)
+  );
+}
 
 const Step2 = ({ data, updateData }: any) => {
   const themes = [
@@ -281,30 +324,6 @@ const Step2 = ({ data, updateData }: any) => {
         </div>
         <InputField label="Manager Email" badge="required" type="email" value={data.email} onChange={(e: any) => updateData({ email: e.target.value })} hint="For alerts & billing" />
 
-        <SectionHeader>Business Hours</SectionHeader>
-        <div className="grid grid-cols-2 gap-4">
-          <InputField label="Opening Time" type="time" value={data.openTime || '09:00'} onChange={(e: any) => updateData({ openTime: e.target.value })} />
-          <InputField label="Closing Time" type="time" value={data.closeTime || '22:00'} onChange={(e: any) => updateData({ closeTime: e.target.value })} />
-        </div>
-        <div>
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 block">Days Open</label>
-          <div className="flex gap-2">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-              <button 
-                key={day}
-                onClick={() => {
-                  const current = data.daysOpen || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-                  const next = current.includes(day) ? current.filter((d: string) => d !== day) : [...current, day];
-                  updateData({ daysOpen: next });
-                }}
-                className={`flex-1 py-2 rounded-lg text-[10px] font-bold border transition-all ${data.daysOpen?.includes(day) ? 'bg-[var(--color-brand-primary)] text-white border-[var(--color-brand-primary)]' : 'bg-white text-slate-400 border-slate-200'}`}
-              >
-                {day}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <SectionHeader>Branding</SectionHeader>
         <div className="space-y-6">
           <div>
@@ -316,28 +335,6 @@ const Step2 = ({ data, updateData }: any) => {
                   reader.readAsDataURL(e.target.files[0]);
                 }
               }} className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
-          </div>
-          
-          <div className="space-y-4">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Theme Style</label>
-            <div className="grid grid-cols-2 gap-3">
-              {themes.map(theme => (
-                <button 
-                  key={theme.id}
-                  onClick={() => updateData({ theme: theme.id })}
-                  className={`relative p-1 rounded-3xl border-2 transition-all text-left ${data.theme === theme.id ? 'border-[var(--color-brand-primary)] bg-[var(--color-success-bg)]' : 'border-[var(--color-border-default)] bg-[var(--color-bg-primary)] hover:border-[var(--color-text-tertiary)]'}`}
-                >
-                  <div className="relative h-20 rounded-[1.25rem] overflow-hidden mb-3 border border-slate-100" style={{ backgroundColor: theme.bg }}>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className={`w-8 h-8 rounded-xl border ${theme.id === 'premium' ? 'bg-white/10 border-white/20 shadow-[0_0_20px_rgba(255,255,255,0.3)]' : 'bg-white/10 border-white/20'}`} />
-                    </div>
-                  </div>
-                  <div className="px-3 pb-3">
-                    <p className="text-xs font-black text-[var(--color-text-primary)] mb-0.5">{theme.name}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="space-y-4">
@@ -421,8 +418,6 @@ const Step3 = ({ data, updateData }: any) => {
     { id: 'other', name: 'Other', icon: 'Layout', enabled: false },
   ];
 
-  const isNonFood = ['tax / ca firm', 'education', 'bridal & festive jewellery', 'salon', 'spa', 'gym', 'medical', 'retail', 'hotel', 'jewellery', 'other', 'real_estate', 'doctor clinic', 'grocery/general retail', 'dental clinic'].includes(data.category?.toLowerCase() || "");
-
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-4 gap-3 max-h-[300px] overflow-y-auto custom-scrollbar pr-2 py-1">
@@ -444,53 +439,11 @@ const Step3 = ({ data, updateData }: any) => {
           </button>
         ))}
       </div>
-
-      <SectionHeader>Price Range</SectionHeader>
-      <div className="space-y-4">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">{isNonFood ? 'Average service cost' : 'Average spend per person'}</label>
-        <select 
-          value={data.spendRange || ''}
-          onChange={e => updateData({ spendRange: e.target.value })}
-          className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-default)] rounded-xl px-4 py-3 text-sm outline-none"
-        >
-          <option value="">Select Range</option>
-          <option value="Under ₹200">Under ₹200</option>
-          <option value="₹200–₹500">₹200–₹500</option>
-          <option value="₹500–₹1000">₹500–₹1000</option>
-          <option value="₹1000–₹2000">₹1000–₹2000</option>
-          <option value="Above ₹2000">Above ₹2000</option>
-        </select>
-        <p className="text-[9px] text-slate-400 italic">Shown as a chip on customer review page</p>
-      </div>
-
-      {!isNonFood && (
-        <div className="space-y-6 mt-8">
-          <InputField label="Cuisine / Speciality" badge="optional" value={data.speciality} onChange={(e: any) => updateData({ speciality: e.target.value })} hint="AI includes cuisine in reviews" />
-          <div>
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 block">Dietary Options [Optional]</label>
-            <div className="flex flex-wrap gap-2">
-              {['Vegetarian', 'Vegan', 'Jain', 'Halal', 'Gluten-free'].map(opt => (
-                <button 
-                  key={opt}
-                  onClick={() => {
-                    const current = data.dietary || [];
-                    const next = current.includes(opt) ? current.filter((o: string) => o !== opt) : [...current, opt];
-                    updateData({ dietary: next });
-                  }}
-                  className={`px-4 py-2 rounded-full border text-xs font-bold transition-all ${data.dietary?.includes(opt) ? 'bg-[var(--color-success-bg)] text-[var(--color-brand-primary)] border-[var(--color-brand-primary)]' : 'bg-white text-slate-400 border-slate-200'}`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
 
-const Step4 = ({ data, updateData }: any) => {
+const Step4 = ({ data, updateData, onSkip }: any) => {
   const [parsing, setParsing] = useState(false);
   const [currentFileParsing, setCurrentFileParsing] = useState<{ name: string; size: string; isPdf: boolean } | null>(null);
   const [uploadHistory, setUploadHistory] = useState<{ id: string; name: string; size: string; type: string; extractedData: any }[]>([]);
@@ -638,7 +591,7 @@ const Step4 = ({ data, updateData }: any) => {
   const isDoctorClinicCategory = data.category === 'doctor clinic';
   const isGroceryCategory = data.category === 'grocery/general retail';
   const isDentalClinicCategory = data.category === 'dental clinic';
-  const isServiceCategory = isTaxCategory || isJewelleryCategory || isEducationCategory || isSalonCategory || isGymCategory || isRealEstateCategory || isDoctorClinicCategory || isGroceryCategory || isDentalClinicCategory;
+  const isServiceCategory = isNonFoodCategory(data.category);
 
   return (
     <div className="space-y-6">
@@ -690,6 +643,17 @@ const Step4 = ({ data, updateData }: any) => {
           </div>
           <span className="text-xs font-bold text-slate-600">Upload photo</span>
           <span className="text-[9px] text-slate-400">Works with handwritten menus too</span>
+        </button>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={onSkip}
+          disabled={parsing}
+          className="text-xs font-bold text-slate-500 hover:text-[var(--color-brand-primary)] underline underline-offset-4 transition-colors disabled:opacity-50"
+        >
+          Skip menu upload →
         </button>
       </div>
 
@@ -780,18 +744,6 @@ const Step4 = ({ data, updateData }: any) => {
 
       <SectionHeader>Manual Additions</SectionHeader>
       <div className="space-y-1.5">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-          Signature dish / Hero item <Badge type="production">production</Badge>
-        </label>
-        <textarea 
-          className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-default)] rounded-xl px-4 py-3 text-sm focus:border-[var(--color-brand-primary)] outline-none transition-all h-24 custom-scrollbar"
-          placeholder="e.g. Butter Chicken"
-          value={data.signatureDish || ''}
-          onChange={e => updateData({ signatureDish: e.target.value })}
-        />
-        <p className="text-[9px] text-slate-400 italic">AI mentions it prominently.</p>
-      </div>
-      <div className="space-y-1.5">
         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Dishes to highlight [Optional]</label>
         <textarea 
           className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-default)] rounded-xl px-4 py-3 text-sm focus:border-[var(--color-brand-primary)] outline-none transition-all h-24"
@@ -800,16 +752,6 @@ const Step4 = ({ data, updateData }: any) => {
           onChange={e => updateData({ highlightDishes: e.target.value })}
         />
         <p className="text-[9px] text-slate-400 italic">One per line. AI includes them more often.</p>
-      </div>
-      <div className="space-y-1.5">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Dishes to never mention [Production]</label>
-        <textarea 
-          className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-default)] rounded-xl px-4 py-3 text-sm focus:border-[var(--color-brand-primary)] outline-none transition-all h-24"
-          placeholder="Old Item 1"
-          value={data.blockDishes || ''}
-          onChange={e => updateData({ blockDishes: e.target.value })}
-        />
-        <p className="text-[9px] text-slate-400 italic">AI will never include these. For discontinued items.</p>
       </div>
       </>)}
 
@@ -916,54 +858,6 @@ const Step5 = ({ data, updateData }: any) => {
     <div className="space-y-8 pb-12">
 
       <InputField label="Welcome message" badge="optional" value={data.welcomeMsg} onChange={(e: any) => updateData({ welcomeMsg: e.target.value })} hint="Animated text on Premium plan only (Max 60 characters)" maxLength={60} />
-
-      <SectionHeader>Review Settings</SectionHeader>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">AI Review Suggestions</label>
-          <select 
-            value={data.variants || (data.plan === 'basic' ? '3 variants' : '5 variants')} 
-            onChange={e => updateData({ variants: e.target.value })} 
-            className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-default)] rounded-xl px-4 py-3 text-sm outline-none"
-            disabled={data.plan === 'basic'}
-          >
-            {data.plan === 'basic' && (
-              <>
-                <option value="2 variants">2 variants (Classic)</option>
-                <option value="3 variants">3 variants (Basic)</option>
-              </>
-            )}
-            {(data.plan === 'premium' || data.plan === 'trial') && (
-              <>
-                <option value="3 variants">3 variants</option>
-                <option value="4 variants">4 variants</option>
-                <option value="5 variants">5 variants (Included in Trial / Premium)</option>
-              </>
-            )}
-          </select>
-          {data.plan === 'basic' && <p className="text-[9px] text-slate-400 italic">Upgrade to Premium for 5 variants</p>}
-          <p className="text-xs text-slate-400 italic mt-1">Customers can edit the suggestion and post in their own words.</p>
-        </div>
-        <div className="space-y-1.5">
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Review language</label>
-          <select 
-            value={data.language || 'English'} 
-            onChange={e => updateData({ language: e.target.value })} 
-            className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border-default)] rounded-xl px-4 py-3 text-sm outline-none"
-            disabled={data.plan === 'trial'}
-          >
-            <option value="English">English</option>
-            {data.plan !== 'trial' && (
-              <>
-                <option value="Hindi">Hindi</option>
-                <option value="Hinglish">Hinglish</option>
-              </>
-            )}
-            {data.plan === 'premium' && <option value="Regional">Regional</option>}
-          </select>
-          {data.plan === 'trial' && <p className="text-[9px] text-slate-400 italic">Upgrade for Hindi & Regional</p>}
-        </div>
-      </div>
     </div>
   )
 }
@@ -1119,18 +1013,29 @@ export default function OnboardingWizard() {
     if (!token) return;
     setIsNewUser(localStorage.getItem('onboarding_completed') !== 'true');
 
-    fetch(`${API_BASE_URL}/api/onboarding/status`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    })
-    .then(res => {
+    Promise.all([
+      fetch(`${API_BASE_URL}/api/onboarding/status`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      }),
+      fetch(`${API_BASE_URL}/api/auth/me`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      }).catch(() => null),
+    ])
+    .then(async ([res, meRes]) => {
       if (res.status === 401) {
         localStorage.removeItem('token');
         router.push('/login');
         throw new Error('Session expired');
       }
-      return res.json();
+      const result = await res.json();
+      let meEmail = "";
+      if (meRes && meRes.ok) {
+        const meData = await meRes.json().catch(() => null);
+        meEmail = meData?.user?.email || "";
+      }
+      return { result, meEmail };
     })
-    .then(result => {
+    .then(({ result, meEmail }) => {
       if (result.business) {
         const parsed = result.business;
         if (result.is_onboarded || parsed.name) {
@@ -1147,7 +1052,7 @@ export default function OnboardingWizard() {
               address: parsed.address ?? prev.address,
               phone: parsed.phone_number ?? prev.phone,
               whatsapp: parsed.whatsapp_number ?? prev.whatsapp,
-              email: parsed.owner_email ?? prev.email,
+              email: parsed.owner_email || prev.email || meEmail,
               openTime: parsed.business_hours?.opening ?? prev.openTime,
               closeTime: parsed.business_hours?.closing ?? prev.closeTime,
               daysOpen: parsed.business_hours?.days ?? prev.daysOpen,
@@ -1167,9 +1072,14 @@ export default function OnboardingWizard() {
               signatureDish: parsed.signature_dish ?? prev.signatureDish,
               highlightDishes: parsed.highlighted_dishes ?? prev.highlightDishes
             }));
+        } else if (meEmail) {
+          setData((prev: any) => ({ ...prev, email: prev.email || meEmail }));
         }
       } else {
         localStorage.removeItem('glowqr_business_data');
+        if (meEmail) {
+          setData((prev: any) => ({ ...prev, email: prev.email || meEmail }));
+        }
       }
     })
     .catch(err => console.error("Failed to load onboarding status", err));
@@ -1248,7 +1158,7 @@ export default function OnboardingWizard() {
           })
         });
       } else if (currentStep === 3) {
-        const isNonFood = ['tax / ca firm', 'education', 'bridal & festive jewellery', 'salon', 'spa', 'gym', 'medical', 'retail', 'hotel', 'jewellery', 'other', 'real_estate'].includes(data.category?.toLowerCase() || "");
+        const isNonFood = isNonFoodCategory(data.category);
         
         let finalMenuCategories = data.menuCategories || [];
         const selectedServicesList = data.highlightDishes ? data.highlightDishes.split('\n').filter(Boolean) : [];
@@ -1450,7 +1360,7 @@ export default function OnboardingWizard() {
               {currentStep === 0 && <Step1 data={data} updateData={updateData} />}
               {currentStep === 1 && <Step2 data={data} updateData={updateData} />}
               {currentStep === 2 && <Step3 data={data} updateData={updateData} />}
-              {currentStep === 3 && <Step4 data={data} updateData={updateData} />}
+              {currentStep === 3 && <Step4 data={data} updateData={updateData} onSkip={handleNext} />}
               {currentStep === 4 && <Step5 data={data} updateData={updateData} />}
               {currentStep === 5 && <Step6 data={data} onPreview={() => setShowPreview(true)} />}
             </motion.div>

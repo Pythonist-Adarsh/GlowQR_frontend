@@ -139,6 +139,9 @@ function getDisplayMenuItems(b: any): string[] {
     if (catLower === 'salon') return ["Haircut & Styling", "Hair Color & Treatment", "Facial & Cleanup", "Waxing & Threading", "Bridal Makeup", "Manicure & Pedicure"];
     if (catLower === 'gym') return ["Personal Training", "Group Classes (Zumba/Yoga/Aerobics)", "Gym Membership", "Diet & Nutrition Consultation", "CrossFit / Functional Training", "Physiotherapy & Recovery"];
     if (catLower.includes('real estate') || catLower === 'real_estate') return ["Residential Sales", "Commercial Leasing", "Property Management", "Rental Properties", "Plots & Land", "Legal & Documentation"];
+    if (catLower === 'doctor clinic') return ["General Consultation", "Specialist Consultation", "Health Checkup", "Diagnostics"];
+    if (catLower === 'dental clinic') return ["Teeth Cleaning", "Root Canal", "Dental Checkup", "Teeth Whitening"];
+    if (catLower === 'grocery/general retail') return ["Daily Groceries", "Fresh Fruits & Veggies", "Dairy & Bakery", "Home Care"];
   }
 
   let items: string[] = [];

@@ -135,8 +135,15 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
       return items.map((name: any, i: number) => ({ id: i, name: typeof name === 'object' ? name.name : name }));
     }
 
-    return [{ id: 1, name: "Signature Pizza" }, { id: 2, name: "Pasta Carbonara" }];
-  }, [data.menu_data, data.menuCategories, data.menuItems, data.menu_items, data.highlighted_dishes, data.highlightDishes, isTaxFirm, isJewellery, isEducation, parsedMenuData]);
+    if (isFoodLabelCategory) {
+      return [{ id: 1, name: "Signature Pizza" }, { id: 2, name: "Pasta Carbonara" }];
+    }
+    return [
+      { id: "srv_def_1", name: "Customer Service" },
+      { id: "srv_def_2", name: "Overall Experience" },
+      { id: "srv_def_3", name: "Staff Support" }
+    ];
+  }, [data.menu_data, data.menuCategories, data.menuItems, data.menu_items, data.highlighted_dishes, data.highlightDishes, isTaxFirm, isJewellery, isEducation, isFoodLabelCategory, parsedMenuData]);
 
   const themeVars = useMemo(() => getThemeVariables(business.plan, business.primaryColor), [business.plan, business.primaryColor]);
 
