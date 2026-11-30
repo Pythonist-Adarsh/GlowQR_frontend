@@ -27,50 +27,6 @@ const quotes: Array<{
       "Since putting up the QR codes, customers actually leave feedback now. It's made a huge difference.",
   },
   {
-    name: 'Priya Mehta',
-    role: 'Salon Owner',
-    businessName: 'Glow Up Salon',
-    avatar: 'PM',
-    photoUrl: '/testimonials/priya-mehta.png',
-    gradient: 'linear-gradient(135deg, #E85D9C, #9B5DE5)',
-    rating: 5,
-    quote:
-      "We used to beg clients for reviews after appointments. Now they just scan while paying. Got more reviews in a week than we did all last month.",
-  },
-  {
-    name: 'Dr. Amit Sharma',
-    role: 'Clinic Operator',
-    businessName: 'Sharma Dental Clinic',
-    avatar: 'ASh',
-    photoUrl: '/testimonials/amit-sharma.png',
-    gradient: 'linear-gradient(135deg, #00B4D8, #9B5DE5)',
-    rating: 5,
-    quote:
-      "Our front desk was spending too much time following up with patients. This automated the whole process. It's subtle, professional, and patients actually engage with it.",
-  },
-  {
-    name: 'Anjali Singh',
-    role: 'Cafe Owner',
-    businessName: 'The Bean Diary',
-    avatar: 'AS',
-    photoUrl: '/testimonials/anjali-singh.png',
-    gradient: 'linear-gradient(135deg, #F72585, #E85D9C)',
-    rating: 5,
-    quote:
-      "During rush hours, our staff couldn't ask diners for feedback, so we barely got any online traction. Putting the GlowQR cards on the tables changed everything. The AI drafts make it so easy for people that we've noticed a clear jump in responses. Way less friction.",
-  },
-  {
-    name: 'Vikram Agarwal',
-    role: 'Multi-Location Restaurant Owner',
-    businessName: 'Agarwal Sweets & Snacks',
-    avatar: 'VA',
-    photoUrl: '/testimonials/vikram-agarwal.png',
-    gradient: 'linear-gradient(135deg, #FF9E00, #9B5DE5)',
-    rating: 5,
-    quote:
-      "Managing reputation across three branches was a headache. Feedback was inconsistent and manual follow-ups just weren't working. Setting this up took minutes, and suddenly more customers started leaving feedback without us even asking. It just runs in the background and does its job.",
-  },
-  {
     name: 'Vaishnavi Jaiswal',
     role: 'Owner',
     businessName: 'House of Aadayein',
@@ -129,7 +85,7 @@ export function Testimonials() {
           whileInView="visible"
           viewport={{ once: true }}
           variants={staggerContainer}
-          className="mt-14 grid gap-8 sm:grid-cols-2 md:grid-cols-3"
+          className="mt-14 mx-auto grid max-w-4xl gap-8 sm:grid-cols-2"
         >
           {quotes.map((q) => (
             <motion.figure

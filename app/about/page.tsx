@@ -121,7 +121,7 @@ export default function AboutPage() {
 
         <div className="mt-32 text-center bg-[var(--bg-secondary)] p-12 rounded-3xl border border-[var(--border-default)] shadow-sm">
           <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Start your 3-day free trial today</h2>
-          <p className="text-sm text-[var(--text-secondary)] mb-8">No credit card. No setup fees. 3-day free trial with 5 AI reviews per scan.</p>
+          <p className="text-sm text-[var(--text-secondary)] mb-8">No credit card. No setup fees. 3-day free trial with 5 review suggestions per scan.</p>
           <AnimatedGetStartedButton size="lg">Get Started Free</AnimatedGetStartedButton>
         </div>
       </main>

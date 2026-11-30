@@ -14,7 +14,7 @@ const tiers = [
     features: [
       '3-day free trial (no card needed)',
       'AR branding experience on scan',
-      '5 AI reviews per scan',
+      '5 review suggestions per scan',
       'Scan analytics',
     ],
     highlighted: false,
@@ -25,7 +25,7 @@ const tiers = [
     period: '/month',
     desc: 'Advanced tools and AI insights',
     features: [
-      '5 AI reviews per scan',
+      '5 review suggestions per scan',
       'Logo embedded in QR code',
       'Full AR experience (particles + float)',
       'AI problem detection dashboard (spots recurring issues, never blocks reviews)',
@@ -140,6 +140,9 @@ export function Pricing() {
                     >
                       Claim Offer & Get Standee →
                     </button>
+                    <p className="mt-2.5 text-[11px] leading-relaxed text-amber-900/80">
+                      ₹999 first-month offer includes the standee and is non-refundable once your plan is activated. After the first month, Premium renews at ₹399/month. We remind you before expiry. Cancel anytime by contacting us.
+                    </p>
                   </div>
                 )}
                 
