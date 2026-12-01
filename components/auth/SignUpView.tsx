@@ -10,6 +10,7 @@ import { AuthDivider } from '@/components/auth/AuthDivider'
 import { GoogleContinueButton } from '@/components/auth/GoogleContinueButton'
 import { API_BASE_URL } from '@/lib/api-config'
 import { trackEvent, getStoredUTMs } from '@/lib/analytics'
+import { captureOnboardingParamsFromUrl } from '@/lib/onboardingParams'
 
 const QUOTE =
   'From opening night to fully booked weekends — our guests finally leave the reviews we used to chase. One QR did the hospitality heavy lifting.'
@@ -33,6 +34,7 @@ export function SignUpView() {
     const billing = searchParams.get('billing')
     if (plan) localStorage.setItem('glowqr_intended_plan', plan)
     if (billing) localStorage.setItem('glowqr_intended_billing', billing)
+    captureOnboardingParamsFromUrl()
   }, [searchParams])
 
   const handleSignUp = async (e?: any) => {

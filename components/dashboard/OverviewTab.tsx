@@ -29,6 +29,7 @@ import { QRCodeCanvas } from "qrcode.react";
 import { Bot } from "lucide-react";
 import QRCardCanvas, { QRCardRef } from '@/components/QRCardCanvas';
 import { API_BASE_URL } from "@/lib/api-config";
+import { DEFAULT_SERVICE_ID_MAP, getServicePresets, isNonFoodCategory } from "@/lib/categoryServices";
 import toast from "react-hot-toast";
 
 const CATEGORY_RATING_LABELS: Record<string, { r1: string, r2: string, r3: string }> = {
@@ -71,7 +72,8 @@ const SECTION_TITLES: Record<string, string> = {
 
 function resolveItemName(rawName: string, b: any): string {
   if (!rawName) return "Unnamed service/item";
-  if (!rawName.startsWith('srv_') && !rawName.startsWith('tax_def_') && !rawName.startsWith('jewel_def_') && !rawName.startsWith('edu_def_') && !rawName.startsWith('salon_def_') && !rawName.startsWith('gym_def_') && !rawName.startsWith('real_def_') && !rawName.startsWith('cat_')) {
+  if (DEFAULT_SERVICE_ID_MAP[rawName]) return DEFAULT_SERVICE_ID_MAP[rawName];
+  if (!rawName.startsWith('srv_') && !rawName.startsWith('cat_') && !/^(tax|jewel|edu|salon|gym|real|doc|den|gro|srv)_def_\d+$/.test(rawName)) {
     if (/^\d+$/.test(rawName)) {
       const idx = parseInt(rawName);
       if (b.menu_items && Array.isArray(b.menu_items) && b.menu_items[idx]) {
@@ -83,7 +85,7 @@ function resolveItemName(rawName: string, b: any): string {
     return rawName;
   }
   
-  if (rawName.startsWith('srv_')) {
+  if (rawName.startsWith('srv_') && !rawName.startsWith('srv_def_')) {
     const servicesStr = b.highlighted_dishes || b.highlightDishes || "";
     if (servicesStr) {
       const services = servicesStr.split('\n').filter(Boolean).map((s: string) => s.trim());
@@ -92,17 +94,6 @@ function resolveItemName(rawName: string, b: any): string {
     }
     return "Unnamed service/item";
   }
-  
-  const defaults: Record<string, string> = {
-    "tax_def_1": "ITR Filing", "tax_def_2": "GST Registration", "tax_def_3": "Tax Consultation",
-    "jewel_def_1": "Bridal Set", "jewel_def_2": "Necklace Collection", "jewel_def_3": "Ring Collection", "jewel_def_4": "Earrings", "jewel_def_5": "Maang Tikka", "jewel_def_6": "Bangles & Kada", "jewel_def_7": "Custom Jewellery", "jewel_def_8": "Saree & Lehenga",
-    "edu_def_1": "JEE Preparation", "edu_def_2": "NEET Coaching", "edu_def_3": "Class 10 Board Prep", "edu_def_4": "Class 12 Board Prep", "edu_def_5": "Spoken English", "edu_def_6": "Computer Courses",
-    "salon_def_1": "Haircut & Styling", "salon_def_2": "Hair Color & Treatment", "salon_def_3": "Facial & Cleanup", "salon_def_4": "Waxing & Threading", "salon_def_5": "Bridal Makeup", "salon_def_6": "Manicure & Pedicure",
-    "gym_def_1": "Personal Training", "gym_def_2": "Group Classes (Zumba/Yoga/Aerobics)", "gym_def_3": "Gym Membership", "gym_def_4": "Diet & Nutrition Consultation", "gym_def_5": "CrossFit / Functional Training", "gym_def_6": "Physiotherapy & Recovery",
-    "real_def_1": "Residential Sales", "real_def_2": "Commercial Leasing", "real_def_3": "Property Management", "real_def_4": "Rental Properties", "real_def_5": "Plots & Land", "real_def_6": "Legal & Documentation"
-  };
-  
-  if (defaults[rawName]) return defaults[rawName];
   
   if (rawName.startsWith('cat_')) {
     let rawData = b.menu_data || b.menuCategories;
@@ -128,17 +119,11 @@ function resolveItemName(rawName: string, b: any): string {
 
 function getDisplayMenuItems(b: any): string[] {
   const catLower = (b.category || "").toLowerCase();
-  const isFoodCategory = ['restaurant', 'cafe', 'food', 'bar', 'bakery', 'qsr', 'lounge'].some(c => catLower.includes(c));
+  const isFoodCategory = !isNonFoodCategory(b.category) && ['restaurant', 'cafe', 'food', 'bar', 'bakery', 'qsr', 'lounge'].some(c => catLower.includes(c));
   
   if (!isFoodCategory) {
     const servicesStr = b.highlighted_dishes || b.highlightDishes || "";
     if (servicesStr) return servicesStr.split('\n').filter(Boolean).map((s: string) => s.trim());
-    if (catLower === 'tax / ca firm') return ["ITR Filing", "GST Registration", "Tax Consultation"];
-    if (catLower.includes('jewellery')) return ["Bridal Set", "Necklace Collection", "Ring Collection", "Earrings", "Maang Tikka", "Bangles & Kada", "Custom Jewellery", "Saree & Lehenga"];
-    if (catLower === 'education') return ["JEE Preparation", "NEET Coaching", "Class 10 Board Prep", "Class 12 Board Prep", "Spoken English", "Computer Courses"];
-    if (catLower === 'salon') return ["Haircut & Styling", "Hair Color & Treatment", "Facial & Cleanup", "Waxing & Threading", "Bridal Makeup", "Manicure & Pedicure"];
-    if (catLower === 'gym') return ["Personal Training", "Group Classes (Zumba/Yoga/Aerobics)", "Gym Membership", "Diet & Nutrition Consultation", "CrossFit / Functional Training", "Physiotherapy & Recovery"];
-    if (catLower.includes('real estate') || catLower === 'real_estate') return ["Residential Sales", "Commercial Leasing", "Property Management", "Rental Properties", "Plots & Land", "Legal & Documentation"];
   }
 
   let items: string[] = [];
@@ -160,7 +145,15 @@ function getDisplayMenuItems(b: any): string[] {
     }
   }
 
-  return items.map(raw => resolveItemName(raw, b)).filter((name, i, arr) => arr.indexOf(name) === i);
+  if (items.length > 0) {
+    return items.map(raw => resolveItemName(raw, b)).filter((name, i, arr) => arr.indexOf(name) === i);
+  }
+
+  if (!isFoodCategory) {
+    return getServicePresets(b.category);
+  }
+
+  return [];
 }
 
 

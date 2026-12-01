@@ -8,6 +8,7 @@ import {
   RefreshCw, Utensils, X, Loader2, Sparkles, ChevronRight, MessageSquare, Briefcase, Shield, GraduationCap
 } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api-config';
+import { getDefaultServiceChips, isNonFoodCategory } from '@/lib/categoryServices';
 import { getThemeVariables } from './themeUtils';
 import { trackEvent } from '@/lib/analytics';
 
@@ -57,15 +58,18 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
   };
 
   const rawCat = ((data.business_category || data.category || "")).toLowerCase().trim();
-  const isFoodCategory = (rawCat.includes('restaurant') || rawCat.includes('cafe') ||
+  const explicitBusinessType = (data.business_type || "").toLowerCase().trim();
+  const legacyFoodCategory = (rawCat.includes('restaurant') || rawCat.includes('cafe') ||
     rawCat.includes('food') || rawCat.includes('bar') || rawCat.includes('bakery') ||
     rawCat.includes('qsr') || rawCat.includes('lounge')) && !rawCat.includes('barber');
   // Bug 2: used only for Step 1 label — includes fine dining / cloud kitchen
-  const isFoodLabelCategory = (
+  const legacyFoodLabelCategory = (
     rawCat.includes('restaurant') || rawCat.includes('cafe') || rawCat.includes('food') ||
     rawCat.includes('bar') || rawCat.includes('bakery') || rawCat.includes('qsr') || rawCat.includes('lounge') ||
     rawCat.includes('fine dining') || rawCat.includes('finedining') || rawCat.includes('cloud kitchen') || rawCat.includes('cloudkitchen')
   ) && !rawCat.includes('barber');
+  const isFoodCategory = explicitBusinessType === 'food' ? true : explicitBusinessType === 'service' ? false : legacyFoodCategory;
+  const isFoodLabelCategory = explicitBusinessType === 'food' ? true : explicitBusinessType === 'service' ? false : legacyFoodLabelCategory;
 
   const parsedMenuData = useMemo(() => {
     let rawData = data.menu_data || data.menuCategories;
@@ -106,15 +110,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
       if (servicesStr) {
         return servicesStr.split('\n').filter(Boolean).map((name: string, i: number) => ({ id: `srv_${i}`, name: name.trim() }));
       }
-      if (isTaxFirm) return [{ id: "tax_def_1", name: "ITR Filing" }, { id: "tax_def_2", name: "GST Registration" }, { id: "tax_def_3", name: "Tax Consultation" }];
-      if (isJewellery) return [{ id: "jewel_def_1", name: "Bridal Set" }, { id: "jewel_def_2", name: "Necklace Collection" }, { id: "jewel_def_3", name: "Ring Collection" }, { id: "jewel_def_4", name: "Earrings" }, { id: "jewel_def_5", name: "Maang Tikka" }, { id: "jewel_def_6", name: "Bangles & Kada" }, { id: "jewel_def_7", name: "Custom Jewellery" }, { id: "jewel_def_8", name: "Saree & Lehenga" }];
-      if (isEducation) return [{ id: "edu_def_1", name: "JEE Preparation" }, { id: "edu_def_2", name: "NEET Coaching" }, { id: "edu_def_3", name: "Class 10 Board Prep" }, { id: "edu_def_4", name: "Class 12 Board Prep" }, { id: "edu_def_5", name: "Spoken English" }, { id: "edu_def_6", name: "Computer Courses" }];
-      if (isSalon) return [{ id: "salon_def_1", name: "Haircut & Styling" }, { id: "salon_def_2", name: "Hair Color & Treatment" }, { id: "salon_def_3", name: "Facial & Cleanup" }, { id: "salon_def_4", name: "Waxing & Threading" }, { id: "salon_def_5", name: "Bridal Makeup" }, { id: "salon_def_6", name: "Manicure & Pedicure" }];
-      if (isGym) return [{ id: "gym_def_1", name: "Personal Training" }, { id: "gym_def_2", name: "Group Classes (Zumba/Yoga/Aerobics)" }, { id: "gym_def_3", name: "Gym Membership" }, { id: "gym_def_4", name: "Diet & Nutrition Consultation" }, { id: "gym_def_5", name: "CrossFit / Functional Training" }, { id: "gym_def_6", name: "Physiotherapy & Recovery" }];
-      if (isRealEstate) return [{ id: "real_def_1", name: "Residential Sales" }, { id: "real_def_2", name: "Commercial Leasing" }, { id: "real_def_3", name: "Property Management" }, { id: "real_def_4", name: "Rental Properties" }, { id: "real_def_5", name: "Plots & Land" }, { id: "real_def_6", name: "Legal & Documentation" }];
-      if (isDoctorClinic) return [{ id: "doc_def_1", name: "General Consultation" }, { id: "doc_def_2", name: "Specialist Consultation" }, { id: "doc_def_3", name: "Health Checkup" }, { id: "doc_def_4", name: "Diagnostics" }];
-      if (isDentalClinic) return [{ id: "den_def_1", name: "Teeth Cleaning" }, { id: "den_def_2", name: "Root Canal" }, { id: "den_def_3", name: "Dental Checkup" }, { id: "den_def_4", name: "Teeth Whitening" }];
-      if (isGrocery) return [{ id: "gro_def_1", name: "Daily Groceries" }, { id: "gro_def_2", name: "Fresh Fruits & Veggies" }, { id: "gro_def_3", name: "Dairy & Bakery" }, { id: "gro_def_4", name: "Home Care" }];
+      return getDefaultServiceChips(data.business_category || data.category);
     }
     
     let rawData = data.menu_data || data.menuCategories;
@@ -135,8 +131,20 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
       return items.map((name: any, i: number) => ({ id: i, name: typeof name === 'object' ? name.name : name }));
     }
 
-    return [{ id: 1, name: "Signature Pizza" }, { id: 2, name: "Pasta Carbonara" }];
-  }, [data.menu_data, data.menuCategories, data.menuItems, data.menu_items, data.highlighted_dishes, data.highlightDishes, isTaxFirm, isJewellery, isEducation, parsedMenuData]);
+    const servicesStr = data.highlighted_dishes || data.highlightDishes || "";
+    if (servicesStr) {
+      return servicesStr.split('\n').filter(Boolean).map((name: string, i: number) => ({ id: `srv_${i}`, name: name.trim() }));
+    }
+
+    const isExplicitFood = explicitBusinessType === 'food';
+    const isServiceBusiness = explicitBusinessType === 'service' || (!isExplicitFood && (isNonFoodCategory(data.business_category || data.category) || !isFoodLabelCategory));
+
+    if (isServiceBusiness) {
+      return getDefaultServiceChips(data.business_category || data.category);
+    }
+
+    return [];
+  }, [data.menu_data, data.menuCategories, data.menuItems, data.menu_items, data.highlighted_dishes, data.highlightDishes, data.business_category, data.category, explicitBusinessType, isTaxFirm, isJewellery, isEducation, isSalon, isGym, isRealEstate, isDoctorClinic, isDentalClinic, isGrocery, isFoodLabelCategory, parsedMenuData]);
 
   const themeVars = useMemo(() => getThemeVariables(business.plan, business.primaryColor), [business.plan, business.primaryColor]);
 
@@ -240,7 +248,10 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
     };
     
     const rawCategory = data.business_category || '';
-    const displayCategory = categoryMap[rawCategory.toLowerCase()] || rawCategory;
+    const customLabel = (data.category_label || '').trim();
+    const displayCategory = rawCategory.toLowerCase() === 'other'
+      ? 'other'
+      : (categoryMap[rawCategory.toLowerCase()] || rawCategory);
     
     try {
       const res = await fetch(`${API_BASE_URL}/api/scan/generate-review`, {
@@ -250,6 +261,8 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
           qr_slug: data.qr_slug || window.location.pathname.split('/').pop() || '',
           business_name: business.name,
           category: displayCategory,
+          ...(customLabel ? { category_label: customLabel } : {}),
+          ...(explicitBusinessType ? { business_type: explicitBusinessType } : {}),
           tagline: business.tagline,
           overall_rating: ratings.overall,
           // Bug 6: only send sub-ratings for food categories
@@ -444,6 +457,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 pb-6 custom-scrollbar bg-[var(--bg-primary)]">
+              {menuItems.length > 0 && (
               <div className="mt-6 mb-8 w-full overflow-hidden">
                 <p className={`text-[13px] font-[500] tracking-[0.3px] mb-3 text-[var(--text-secondary)]`}>
                   {/* Bug 2: fallback to neutral label for non-food, non-explicit categories */}
@@ -480,16 +494,17 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                         className={`shrink-0 px-3 py-2 rounded-full text-[13px] font-[500] flex items-center gap-2 transition-all`}
                         style={isSelected ? { backgroundColor: 'var(--accent)', color: 'white' } : { backgroundColor: '#F3F4F7', color: '#62687A' }}
                       >
-                        {isTaxFirm ? <Briefcase className="w-3 h-3 opacity-70" /> : isJewellery ? <Sparkles className="w-3 h-3 opacity-70" /> : isEducation ? <GraduationCap className="w-3 h-3 opacity-70" /> : isSalon ? <Sparkles className="w-3 h-3 opacity-70" /> : isGym ? <Check className="w-3 h-3 opacity-70" /> : isRealEstate ? <MapPin className="w-3 h-3 opacity-70" /> : isDoctorClinic || isDentalClinic ? <Check className="w-3 h-3 opacity-70" /> : isGrocery ? <Check className="w-3 h-3 opacity-70" /> : <Utensils className="w-3 h-3 opacity-70" />} {item.name}
+                        {isTaxFirm ? <Briefcase className="w-3 h-3 opacity-70" /> : isJewellery ? <Sparkles className="w-3 h-3 opacity-70" /> : isEducation ? <GraduationCap className="w-3 h-3 opacity-70" /> : isSalon ? <Sparkles className="w-3 h-3 opacity-70" /> : isGym ? <Check className="w-3 h-3 opacity-70" /> : isRealEstate ? <MapPin className="w-3 h-3 opacity-70" /> : isDoctorClinic || isDentalClinic ? <Check className="w-3 h-3 opacity-70" /> : isGrocery ? <Check className="w-3 h-3 opacity-70" /> : !isFoodCategory ? <Check className="w-3 h-3 opacity-70" /> : <Utensils className="w-3 h-3 opacity-70" />} {item.name}
                       </button>
                     )
                   })}
                 </div>
               </div>
+              )}
 
               {(!isTaxFirm && !isJewellery && !isEducation && !isSalon && !isGym && !isRealEstate && !isDoctorClinic && !isDentalClinic && !isGrocery) && (
                 <>
-              <div className="mb-8 w-full overflow-hidden">
+              <div className={`${menuItems.length === 0 ? 'mt-6 ' : ''}mb-8 w-full overflow-hidden`}>
                 <p className={`text-[13px] font-[500] tracking-[0.3px] mb-3 text-[var(--text-secondary)]`}>How was the value for money?</p>
                 <div className="flex overflow-x-auto gap-2 pb-2 custom-scrollbar pr-6" style={{ width: 'calc(100% + 1.5rem)' }}>
                   {["Great value", "Worth it", "A bit pricey"].map(type => (
