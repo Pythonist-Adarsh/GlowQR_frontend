@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
@@ -9,6 +9,7 @@ import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel'
 import { AuthDivider } from '@/components/auth/AuthDivider'
 import { GoogleContinueButton } from '@/components/auth/GoogleContinueButton'
 import { API_BASE_URL } from '@/lib/api-config'
+import { captureOnboardingParamsFromUrl } from '@/lib/onboardingParams'
 
 const QUOTE =
   'We doubled our Google reviews in three weeks. Guests love the menu — owners love the insights.'
@@ -20,6 +21,10 @@ export function SignInView() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+
+  useEffect(() => {
+    captureOnboardingParamsFromUrl()
+  }, [])
 
   const handleSignIn = async (e?: any) => {
     if (e && e.preventDefault) e.preventDefault();

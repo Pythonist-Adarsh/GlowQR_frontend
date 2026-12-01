@@ -68,7 +68,10 @@ import { GlowLogo } from '@/components/GlowLogo'
 const ReviewPageOrchestrator = lazy(() => import('@/components/review/ReviewPageOrchestrator').then(mod => ({ default: mod.ReviewPageOrchestrator })));
 import { API_BASE_URL } from '@/lib/api-config';
 import { getServicePresets, isNonFoodCategory } from '@/lib/categoryServices';
+import { consumeOnboardingParams } from '@/lib/onboardingParams';
 import { getThemeVariables } from '@/components/review/themeUtils';
+
+const IS_ONBOARDING_V2 = process.env.NEXT_PUBLIC_ONBOARDING_V2 === 'true';
 
 // --- Design System Tokens (CSS Variables) ---
 const STYLES = `
@@ -167,7 +170,27 @@ const SectionHeader = ({ children }: { children: string }) => (
 
 // --- Step Content Components ---
 
-const Step1 = ({ data, updateData }: any) => {
+const SocialLinksFields = ({ data, updateData }: any) => (
+  <>
+    <InputField 
+      label="Business Website" 
+      badge="optional"
+      value={data.website} 
+      onChange={(e: any) => updateData({ website: e.target.value })} 
+      placeholder="thevelvetlounge.com"
+    />
+    <InputField 
+      label="Instagram Profile URL" 
+      badge="optional"
+      value={data.instagramUrl} 
+      onChange={(e: any) => updateData({ instagramUrl: e.target.value })} 
+      placeholder="https://instagram.com/yourbusiness"
+      hint="Used to build follower relationships on premium plans"
+    />
+  </>
+);
+
+const Step1 = ({ data, updateData, mode = 'full' }: any) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [mapsLink, setMapsLink] = useState('');
   const [lookingUp, setLookingUp] = useState(false);
@@ -278,29 +301,19 @@ const Step1 = ({ data, updateData }: any) => {
         placeholder="The Velvet Lounge"
         hint="Appears on customer review page and inside AI-generated reviews"
       />
-      <InputField 
-        label="Tagline / Welcome Message" 
-        badge="optional"
-        value={data.tagline} 
-        onChange={(e: any) => updateData({ tagline: e.target.value })} 
-        placeholder="Best brunch in town"
-        hint="Used by AI as a keyword"
-      />
-      <InputField 
-        label="Business Website" 
-        badge="optional"
-        value={data.website} 
-        onChange={(e: any) => updateData({ website: e.target.value })} 
-        placeholder="thevelvetlounge.com"
-      />
-      <InputField 
-        label="Instagram Profile URL" 
-        badge="optional"
-        value={data.instagramUrl} 
-        onChange={(e: any) => updateData({ instagramUrl: e.target.value })} 
-        placeholder="https://instagram.com/yourbusiness"
-        hint="Used to build follower relationships on premium plans"
-      />
+      {mode === 'full' && (
+        <>
+          <InputField 
+            label="Tagline / Welcome Message" 
+            badge="optional"
+            value={data.tagline} 
+            onChange={(e: any) => updateData({ tagline: e.target.value })} 
+            placeholder="Best brunch in town"
+            hint="Used by AI as a keyword"
+          />
+          <SocialLinksFields data={data} updateData={updateData} />
+        </>
+      )}
 
       <SectionHeader>Google Review Setup</SectionHeader>
       
@@ -366,7 +379,7 @@ const Step1 = ({ data, updateData }: any) => {
   );
 }
 
-const Step2 = ({ data, updateData }: any) => {
+const Step2 = ({ data, updateData, section = 'all' }: any) => {
   const themes = [
     { id: 'classic', name: 'Basic', price: 'Free', desc: 'Logo glow + smooth drag trails & bursts', bg: '#0a0a1a' },
     { id: 'premium', name: 'Premium', price: 'Pro', desc: '3D floating + typewriter note & mouse ripples', bg: '#06060F', badge: 'Popular' },
@@ -376,92 +389,104 @@ const Step2 = ({ data, updateData }: any) => {
   const planForPreview = (data.theme === 'classic' || data.theme === 'free') ? 'basic' : 'premium';
   const themeVars = useMemo(() => getThemeVariables(planForPreview, data.primaryColor || '#6C63FF'), [planForPreview, data.primaryColor]);
   const isDarkText = themeVars['--text-primary'] === '#111111';
+  const showLocation = section === 'all' || section === 'location';
+  const showBranding = section === 'all' || section === 'branding';
 
   return (
     <div className="flex flex-col md:flex-row gap-8 items-start">
       <div className="flex-1 space-y-6 w-full">
-        <InfoBox 
-          icon={AlertTriangle} 
-          title="SEO Optimization" 
-          description="City and area are included in every AI-generated review for local SEO boost." 
-          variant="warning"
-        />
-        <div className="grid grid-cols-2 gap-4">
-          <InputField label="City" badge="required" value={data.city} onChange={(e: any) => updateData({ city: e.target.value })} placeholder="Mumbai" hint="e.g. Andheri West" />
-          <InputField label="Area/Locality" badge="optional" value={data.area} onChange={(e: any) => updateData({ area: e.target.value })} placeholder="Hazratganj" />
-        </div>
-        <InputField label="Full Address" badge="optional" value={data.address} onChange={(e: any) => updateData({ address: e.target.value })} placeholder="12/45, Hazratganj Cross Roads" />
-        
-        <SectionHeader>Contact Details</SectionHeader>
-        <div className="grid grid-cols-2 gap-4">
-          <InputField label="Phone Number" badge="production" value={data.phone} onChange={(e: any) => updateData({ phone: e.target.value })} />
-          <InputField label="WhatsApp Number" badge="production" value={data.whatsapp} onChange={(e: any) => updateData({ whatsapp: e.target.value })} hint="For 1-hour nudge" />
-        </div>
-        <InputField label="Manager Email" badge="required" type="email" value={data.email} onChange={(e: any) => updateData({ email: e.target.value })} hint="For alerts & billing" />
+        {showLocation && (
+          <>
+            <InfoBox 
+              icon={AlertTriangle} 
+              title="SEO Optimization" 
+              description="City and area are included in every AI-generated review for local SEO boost." 
+              variant="warning"
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <InputField label="City" badge="required" value={data.city} onChange={(e: any) => updateData({ city: e.target.value })} placeholder="Mumbai" hint="e.g. Andheri West" />
+              <InputField label="Area/Locality" badge="optional" value={data.area} onChange={(e: any) => updateData({ area: e.target.value })} placeholder="Hazratganj" />
+            </div>
+            <InputField label="Full Address" badge="optional" value={data.address} onChange={(e: any) => updateData({ address: e.target.value })} placeholder="12/45, Hazratganj Cross Roads" />
+            
+            <SectionHeader>Contact Details</SectionHeader>
+            <div className="grid grid-cols-2 gap-4">
+              <InputField label="Phone Number" badge="production" value={data.phone} onChange={(e: any) => updateData({ phone: e.target.value })} />
+              <InputField label="WhatsApp Number" badge="production" value={data.whatsapp} onChange={(e: any) => updateData({ whatsapp: e.target.value })} hint="For 1-hour nudge" />
+            </div>
+            <InputField label="Manager Email" badge="required" type="email" value={data.email} onChange={(e: any) => updateData({ email: e.target.value })} hint="For alerts & billing" />
+          </>
+        )}
 
-        <SectionHeader>Branding</SectionHeader>
-        <div className="space-y-6">
-          <div>
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Business Logo</label>
-            <input type="file" accept="image/*" onChange={e => {
-                if (e.target.files?.[0]) {
-                  const reader = new FileReader();
-                  reader.onload = (event) => updateData({ logo: event.target?.result as string });
-                  reader.readAsDataURL(e.target.files[0]);
-                }
-              }} className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
-          </div>
+        {showBranding && (
+          <>
+            <SectionHeader>Branding</SectionHeader>
+            <div className="space-y-6">
+              <div>
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Business Logo</label>
+                <input type="file" accept="image/*" onChange={e => {
+                    if (e.target.files?.[0]) {
+                      const reader = new FileReader();
+                      reader.onload = (event) => updateData({ logo: event.target?.result as string });
+                      reader.readAsDataURL(e.target.files[0]);
+                    }
+                  }} className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+              </div>
 
-          <div className="space-y-4">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Brand Color</label>
-            <div className="flex flex-wrap gap-4 items-center">
-              {colors.map(c => (
-                <button 
-                  key={c}
-                  type="button"
-                  onClick={() => updateData({ primaryColor: c })}
-                  className={`w-8 h-8 rounded-full border-2 transition-all shrink-0 ${(data.primaryColor || '').toLowerCase() === c.toLowerCase() ? 'scale-125 border-slate-900 shadow-lg' : 'border-transparent shadow-sm'}`}
-                  style={{ backgroundColor: c }}
-                />
-              ))}
-              <div className="flex items-center gap-2 border border-slate-200 rounded-lg p-1 px-2 shrink-0">
-                <span className="text-[10px] font-bold text-slate-500">Custom</span>
-                <input 
-                  type="color" 
-                  value={data.primaryColor || '#6C63FF'} 
-                  onChange={e => updateData({ primaryColor: e.target.value })} 
-                  className="w-6 h-6 p-0 border-0 rounded cursor-pointer"
-                />
+              <div className="space-y-4">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Brand Color</label>
+                <div className="flex flex-wrap gap-4 items-center">
+                  {colors.map(c => (
+                    <button 
+                      key={c}
+                      type="button"
+                      onClick={() => updateData({ primaryColor: c })}
+                      className={`w-8 h-8 rounded-full border-2 transition-all shrink-0 ${(data.primaryColor || '').toLowerCase() === c.toLowerCase() ? 'scale-125 border-slate-900 shadow-lg' : 'border-transparent shadow-sm'}`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                  <div className="flex items-center gap-2 border border-slate-200 rounded-lg p-1 px-2 shrink-0">
+                    <span className="text-[10px] font-bold text-slate-500">Custom</span>
+                    <input 
+                      type="color" 
+                      value={data.primaryColor || '#6C63FF'} 
+                      onChange={e => updateData({ primaryColor: e.target.value })} 
+                      className="w-6 h-6 p-0 border-0 rounded cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                <Info className="w-4 h-4 text-slate-400 shrink-0" />
+                <p className="text-[10px] text-slate-500 font-medium">Text color automatically adapts to: <strong className="text-slate-900">{isDarkText ? 'Black' : 'White'}</strong> based on your background.</p>
               </div>
             </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
-            <Info className="w-4 h-4 text-slate-400 shrink-0" />
-            <p className="text-[10px] text-slate-500 font-medium">Text color automatically adapts to: <strong className="text-slate-900">{isDarkText ? 'Black' : 'White'}</strong> based on your background.</p>
-          </div>
-        </div>
+          </>
+        )}
       </div>
       
       {/* Live Preview Panel */}
-      <div className="hidden md:flex w-[260px] shrink-0 flex-col sticky top-4">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-3 text-center">Live Preview</label>
-        <div 
-          className="w-full border border-slate-200 rounded-[2rem] overflow-hidden relative shadow-2xl h-[480px] flex flex-col items-center justify-center transition-colors duration-300" 
-          style={{ ...(themeVars as any), backgroundColor: 'var(--bg-primary)' }}
-        >
-          <div className="relative z-10 w-full flex flex-col items-center p-6 text-center">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-6 transition-colors duration-300" style={{ backgroundColor: 'var(--accent-glow)', color: 'var(--accent)' }}>
-              <Sparkles className="w-6 h-6" />
+      {showBranding && (
+        <div className="hidden md:flex w-[260px] shrink-0 flex-col sticky top-4">
+          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-3 text-center">Live Preview</label>
+          <div 
+            className="w-full border border-slate-200 rounded-[2rem] overflow-hidden relative shadow-2xl h-[480px] flex flex-col items-center justify-center transition-colors duration-300" 
+            style={{ ...(themeVars as any), backgroundColor: 'var(--bg-primary)' }}
+          >
+            <div className="relative z-10 w-full flex flex-col items-center p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-6 transition-colors duration-300" style={{ backgroundColor: 'var(--accent-glow)', color: 'var(--accent)' }}>
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-bold transition-colors duration-300 mb-2 leading-tight" style={{ color: 'var(--text-primary)' }}>Share your experience</h3>
+              <p className="text-xs transition-colors duration-300 mb-6 italic font-medium" style={{ color: 'var(--accent)' }}>{data.tagline || 'Best service in town'}</p>
+              <button className="w-full py-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center gap-2 transition-colors duration-300" style={{ backgroundColor: 'var(--accent)', color: 'var(--text-primary)', boxShadow: '0 4px 14px var(--accent-glow)' }}>
+                Get Started <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
-            <h3 className="text-lg font-bold transition-colors duration-300 mb-2 leading-tight" style={{ color: 'var(--text-primary)' }}>Share your experience</h3>
-            <p className="text-xs transition-colors duration-300 mb-6 italic font-medium" style={{ color: 'var(--accent)' }}>{data.tagline || 'Best service in town'}</p>
-            <button className="w-full py-3 rounded-xl font-bold text-xs shadow-lg flex items-center justify-center gap-2 transition-colors duration-300" style={{ backgroundColor: 'var(--accent)', color: 'var(--text-primary)', boxShadow: '0 4px 14px var(--accent-glow)' }}>
-              Get Started <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -962,11 +987,23 @@ const Step4 = ({ data, updateData, onSkip }: any) => {
   )
 }
 
-const Step5 = ({ data, updateData }: any) => {
+const Step5 = ({ data, updateData, showNfcField = false }: any) => {
   return (
     <div className="space-y-8 pb-12">
 
       <InputField label="Welcome message" badge="optional" value={data.welcomeMsg} onChange={(e: any) => updateData({ welcomeMsg: e.target.value })} hint="Animated text on Premium plan only (Max 60 characters)" maxLength={60} />
+
+      {showNfcField && (
+        <InputField
+          label="NFC card ID"
+          badge="optional"
+          value={data.nfcCardId || ''}
+          onChange={(e: any) => updateData({ nfcCardId: e.target.value })}
+          placeholder="e.g. NFC-001"
+          maxLength={50}
+          hint="Optional — letters, numbers, hyphens (-), or underscores (_), max 50 characters"
+        />
+      )}
     </div>
   )
 }
@@ -1099,6 +1136,14 @@ export default function OnboardingWizard() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [isNewUser, setIsNewUser] = useState(false)
   const businessSetupTracked = useRef(false)
+  const lastSavedRef = useRef<{
+    step1?: string;
+    step2?: string;
+    step3?: string;
+    step4?: string;
+    step5?: string;
+    completed?: boolean;
+  }>({})
   
   const [data, setData] = useState<any>({
     name: '', tagline: '', website: '', instagramUrl: '', googleReviewUrl: '', placeId: '',
@@ -1107,6 +1152,7 @@ export default function OnboardingWizard() {
     openTime: '09:00', closeTime: '22:00', daysOpen: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     category: 'restaurant', categoryLabel: '', businessType: '', spendRange: '₹500–₹1000', speciality: '', dietary: [],
     theme: 'free', primaryColor: '#6C63FF', variants: '3 variants', language: 'English',
+    welcomeMsg: '', nfcCardId: '', leadRef: '',
     logo: null,
     plan: 'basic',
     menuItems: [
@@ -1123,24 +1169,28 @@ export default function OnboardingWizard() {
       'jewellery', 'tax / ca firm', 'education', 'salon', 'gym', 'real_estate',
       'doctor clinic', 'grocery/general retail', 'dental clinic', 'other',
     ];
-    let queryCategory: string | null = null;
-    if (typeof window !== 'undefined') {
-      const rawParam = new URLSearchParams(window.location.search).get('category');
-      if (rawParam) {
-        const matched = enabledCategories.find(c => c.toLowerCase() === rawParam.trim().toLowerCase());
-        if (matched) {
-          queryCategory = matched;
-          setData((prev: any) => ({
-            ...prev,
-            category: matched,
-            businessType: matched === 'other' ? (prev.businessType || 'service') : (isNonFoodCategory(matched) ? 'service' : 'food'),
-          }));
-        }
-      }
-    }
 
     const token = localStorage.getItem('token');
     if (!token) return;
+
+    const { category: leadCategory, ref: leadRef } = consumeOnboardingParams();
+    const matched = leadCategory
+      ? enabledCategories.find(c => c.toLowerCase() === leadCategory.toLowerCase()) || null
+      : null;
+    const queryCategory: string | null = matched;
+    if (matched || leadRef) {
+      setData((prev: any) => ({
+        ...prev,
+        ...(matched
+          ? {
+              category: matched,
+              businessType: matched === 'other' ? (prev.businessType || 'service') : (isNonFoodCategory(matched) ? 'service' : 'food'),
+            }
+          : {}),
+        ...(leadRef ? { leadRef } : {}),
+      }));
+    }
+
     setIsNewUser(localStorage.getItem('onboarding_completed') !== 'true');
 
     Promise.all([
@@ -1196,6 +1246,8 @@ export default function OnboardingWizard() {
               primaryColor: parsed.primary_color ?? prev.primaryColor,
               variants: parsed.ai_variant_count ? `${parsed.ai_variant_count} variants` : prev.variants,
               language: parsed.review_language ? parsed.review_language.charAt(0).toUpperCase() + parsed.review_language.slice(1) : prev.language,
+              welcomeMsg: parsed.welcome_message ?? prev.welcomeMsg,
+              nfcCardId: parsed.nfc_card_id ?? prev.nfcCardId,
               logo: parsed.logo_url ?? prev.logo,
               plan: parsed.plan ?? prev.plan,
               website: parsed.website_url ?? prev.website,
@@ -1219,14 +1271,218 @@ export default function OnboardingWizard() {
 
   const updateData = (newData: any) => setData((prev: any) => ({ ...prev, ...newData }))
 
-  const steps = [
-    { id: 'business', name: 'Business' },
-    { id: 'location', name: 'Location' },
-    { id: 'category', name: 'Category' },
-    { id: 'menu', name: 'Menu' },
-    { id: 'theme', name: 'Theme' },
-    { id: 'qr', name: 'QR Code' }
-  ]
+  const steps = IS_ONBOARDING_V2
+    ? [
+        { id: 'business', name: 'Your business' },
+        { id: 'page', name: 'Your page' },
+        { id: 'qr', name: 'QR ready' }
+      ]
+    : [
+        { id: 'business', name: 'Business' },
+        { id: 'location', name: 'Location' },
+        { id: 'category', name: 'Category' },
+        { id: 'menu', name: 'Menu' },
+        { id: 'theme', name: 'Theme' },
+        { id: 'qr', name: 'QR Code' }
+      ];
+
+  const handleApiFailure = async (res: Response, stepLabel: string) => {
+    if (res.status === 401) {
+      localStorage.removeItem('token');
+      router.push('/login');
+      return true;
+    }
+    const errText = await res.text();
+    console.error("Failed at step", stepLabel, errText);
+    let parsedErr: any = errText;
+    try { parsedErr = JSON.parse(errText).detail || errText; } catch(e) {}
+    if (typeof parsedErr === 'object' && parsedErr?.message) parsedErr = parsedErr.message;
+    setErrorMsg(typeof parsedErr === 'string' ? parsedErr : JSON.stringify(parsedErr));
+    return false;
+  };
+
+  const getStep1Payload = () => ({
+    name: data.name,
+    tagline: data.tagline,
+    google_review_url: data.googleReviewUrl,
+    website: data.website,
+    instagram_url: data.instagramUrl,
+    place_id: data.placeId,
+    google_rating: parseFloat(data.currentRating) || 0.0,
+    review_count: parseInt(data.reviewCount, 10) || 0
+  });
+
+  const getStep2Signature = () => JSON.stringify({
+    city: data.city || '',
+    area: data.area || '',
+    address: data.address || '',
+    phone: data.phone || '',
+    whatsapp: data.whatsapp || '',
+    email: data.email || '',
+    openTime: data.openTime || '09:00',
+    closeTime: data.closeTime || '22:00',
+    daysOpen: data.daysOpen || ["Mon","Tue","Wed","Thu","Fri","Sat"],
+    primaryColor: data.primaryColor || '#6C63FF',
+    logo: data.logo || null,
+  });
+
+  const getStep3Payload = () => {
+    const step3Payload: Record<string, any> = {
+      category: data.category,
+      price_range: data.spendRange,
+      cuisine_speciality: data.speciality,
+    };
+    if (data.category === 'other' && data.categoryLabel && data.categoryLabel.trim()) {
+      step3Payload.category_label = data.categoryLabel.trim();
+    }
+    if (data.businessType) {
+      step3Payload.business_type = data.businessType;
+    }
+    return step3Payload;
+  };
+
+  const getStep4Payload = () => {
+    const isNonFood = data.businessType
+      ? data.businessType === 'service'
+      : isNonFoodCategory(data.category);
+    let finalMenuCategories = data.menuCategories || [];
+    const selectedServicesList = data.highlightDishes ? data.highlightDishes.split('\n').filter(Boolean) : [];
+    if (isNonFood && selectedServicesList.length > 0) {
+      finalMenuCategories = [{
+        category: "Services",
+        items: selectedServicesList.map((svc: string, index: number) => ({
+          id: index,
+          name: svc,
+          emoji: "",
+          price: null
+        }))
+      }];
+    }
+    return {
+      signature_dish: data.signatureDish || '',
+      highlighted_dishes: data.highlightDishes || '',
+      menu_categories: finalMenuCategories
+    };
+  };
+
+  const getStep5Signature = () => JSON.stringify({
+    theme: data.theme || (data.plan === 'basic' ? 'classic' : 'premium'),
+    language: data.language || 'English',
+    primaryColor: data.primaryColor || '#6C63FF',
+    variants: data.variants || (data.plan === 'basic' ? '3 variants' : '5 variants'),
+    welcomeMsg: data.welcomeMsg || '',
+    nfcCardId: IS_ONBOARDING_V2 ? (data.nfcCardId || '') : undefined,
+    logo: data.logo || null,
+  });
+
+  const saveStep = async (apiStep: 1 | 2 | 3 | 4 | 5, headers: Record<string, string>) => {
+    let res: Response;
+    if (apiStep === 1) {
+      res = await fetch(`${API_BASE_URL}/api/onboarding/step/1`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(getStep1Payload()),
+      });
+    } else if (apiStep === 2) {
+      const formData = new FormData();
+      formData.append('city', data.city || '');
+      formData.append('area_locality', data.area || '');
+      formData.append('address', data.address || '');
+      formData.append('phone_number', data.phone || '');
+      formData.append('whatsapp_number', data.whatsapp || '');
+      formData.append('owner_email', data.email || '');
+      formData.append('opening_time', data.openTime || '09:00');
+      formData.append('closing_time', data.closeTime || '22:00');
+      formData.append('days_open', JSON.stringify(data.daysOpen || ["Mon","Tue","Wed","Thu","Fri","Sat"]));
+      formData.append('primary_color', data.primaryColor || '#6C63FF');
+      if (data.logo && typeof data.logo === 'string' && data.logo.startsWith('data:image')) {
+        try {
+          const blobRes = await fetch(data.logo);
+          const blob = await blobRes.blob();
+          formData.append('logo', blob, 'logo.png');
+        } catch (e) {
+          console.error("Failed to parse logo data URL in step 2", e);
+        }
+      }
+      res = await fetch(`${API_BASE_URL}/api/onboarding/step/2`, {
+        method: 'POST',
+        headers,
+        body: formData,
+      });
+    } else if (apiStep === 3) {
+      res = await fetch(`${API_BASE_URL}/api/onboarding/step/3`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(getStep3Payload()),
+      });
+    } else if (apiStep === 4) {
+      const payload = getStep4Payload();
+      console.log("Saving menu_data:", JSON.stringify(payload.menu_categories));
+      console.log("Selected services:", JSON.stringify(data.highlightDishes ? data.highlightDishes.split('\n').filter(Boolean) : []));
+      res = await fetch(`${API_BASE_URL}/api/onboarding/step/4`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } else {
+      const formData = new FormData();
+      formData.append('theme', data.theme || (data.plan === 'basic' ? 'classic' : 'premium'));
+      formData.append('language', data.language || 'English');
+      formData.append('primary_color', data.primaryColor || '#6C63FF');
+      formData.append('variants', data.variants || (data.plan === 'basic' ? '3 variants' : '5 variants'));
+      formData.append('welcome_msg', data.welcomeMsg || '');
+      if (IS_ONBOARDING_V2) {
+        formData.append('nfc_card_id', (data.nfcCardId || '').trim());
+      }
+      if (data.logo && typeof data.logo === 'string' && data.logo.startsWith('data:image')) {
+        try {
+          const blobRes = await fetch(data.logo);
+          const blob = await blobRes.blob();
+          formData.append('logo', blob, 'logo.png');
+        } catch (e) {
+          console.error("Failed to parse logo data URL in step 5", e);
+        }
+      }
+      res = await fetch(`${API_BASE_URL}/api/onboarding/step/5`, {
+        method: 'POST',
+        headers,
+        body: formData,
+      });
+    }
+
+    if (!res.ok) {
+      await handleApiFailure(res, String(apiStep));
+      return false;
+    }
+    return true;
+  };
+
+  const saveComplete = async (headers: Record<string, string>) => {
+    const completeRes = await fetch(`${API_BASE_URL}/api/onboarding/complete`, {
+      method: 'POST',
+      headers
+    });
+    if (!completeRes.ok) {
+      const errText = await completeRes.text();
+      let parsedErr: any = errText;
+      try { parsedErr = JSON.parse(errText).detail || errText; } catch(e) {}
+      if (typeof parsedErr === 'object' && parsedErr?.message) parsedErr = parsedErr.message;
+      setErrorMsg(`Failed to complete: ${parsedErr}`);
+      return false;
+    }
+    const completeData = await completeRes.json();
+    if (completeData.qr_code && completeData.qr_code.scan_url) {
+      updateData({ scanUrl: completeData.qr_code.scan_url });
+    }
+    if (!businessSetupTracked.current) {
+      businessSetupTracked.current = true;
+      trackEvent('business_setup_completed', {
+        ...getStoredUTMs(),
+        ...(data.leadRef ? { ref: data.leadRef } : {}),
+      });
+    }
+    return true;
+  };
 
   const handleNext = async () => {
     setLoading(true);
@@ -1236,161 +1492,70 @@ export default function OnboardingWizard() {
       const headers: Record<string, string> = {
         'Authorization': `Bearer ${token}`
       };
-      
-      let res;
-      if (currentStep === 0) {
-        res = await fetch(`${API_BASE_URL}/api/onboarding/step/1`, {
-          method: 'POST',
-          headers: { ...headers, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: data.name,
-            tagline: data.tagline,
-            google_review_url: data.googleReviewUrl,
-            website: data.website,
-            instagram_url: data.instagramUrl,
-            place_id: data.placeId,
-            google_rating: parseFloat(data.currentRating) || 0.0,
-            review_count: parseInt(data.reviewCount, 10) || 0
-          })
-        });
-      } else if (currentStep === 1) {
-        const formData = new FormData();
-        formData.append('city', data.city || '');
-        formData.append('area_locality', data.area || '');
-        formData.append('address', data.address || '');
-        formData.append('phone_number', data.phone || '');
-        formData.append('whatsapp_number', data.whatsapp || '');
-        formData.append('owner_email', data.email || '');
-        formData.append('opening_time', data.openTime || '09:00');
-        formData.append('closing_time', data.closeTime || '22:00');
-        formData.append('days_open', JSON.stringify(data.daysOpen || ["Mon","Tue","Wed","Thu","Fri","Sat"]));
-        formData.append('primary_color', data.primaryColor || '#6C63FF');
-        if (data.logo && typeof data.logo === 'string' && data.logo.startsWith('data:image')) {
-            try {
-                const blobRes = await fetch(data.logo);
-                const blob = await blobRes.blob();
-                formData.append('logo', blob, 'logo.png');
-            } catch (e) {
-                console.error("Failed to parse logo data URL in step 2", e);
-            }
-        }
-        res = await fetch(`${API_BASE_URL}/api/onboarding/step/2`, {
-          method: 'POST',
-          headers,
-          body: formData
-        });
-      } else if (currentStep === 2) {
-        const step3Payload: Record<string, any> = {
-          category: data.category,
-          price_range: data.spendRange,
-          cuisine_speciality: data.speciality,
-        };
-        if (data.category === 'other' && data.categoryLabel && data.categoryLabel.trim()) {
-          step3Payload.category_label = data.categoryLabel.trim();
-        }
-        if (data.businessType) {
-          step3Payload.business_type = data.businessType;
-        }
-        res = await fetch(`${API_BASE_URL}/api/onboarding/step/3`, {
-          method: 'POST',
-          headers: { ...headers, 'Content-Type': 'application/json' },
-          body: JSON.stringify(step3Payload)
-        });
-      } else if (currentStep === 3) {
-        const isNonFood = data.businessType
-          ? data.businessType === 'service'
-          : isNonFoodCategory(data.category);
-        
-        let finalMenuCategories = data.menuCategories || [];
-        const selectedServicesList = data.highlightDishes ? data.highlightDishes.split('\n').filter(Boolean) : [];
-        
-        if (isNonFood && selectedServicesList.length > 0) {
-          finalMenuCategories = [{
-            category: "Services",
-            items: selectedServicesList.map((svc: string, index: number) => ({
-              id: index,
-              name: svc,
-              emoji: "",
-              price: null
-            }))
-          }];
-        }
 
-        console.log("Saving menu_data:", JSON.stringify(finalMenuCategories));
-        console.log("Selected services:", JSON.stringify(selectedServicesList));
-
-        res = await fetch(`${API_BASE_URL}/api/onboarding/step/4`, {
-          method: 'POST',
-          headers: { ...headers, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            signature_dish: data.signatureDish || '',
-            highlighted_dishes: data.highlightDishes || '',
-            menu_categories: finalMenuCategories
-          })
-        });
-      } else if (currentStep === 4) {
-        const formData = new FormData();
-        formData.append('theme', data.theme || (data.plan === 'basic' ? 'classic' : 'premium'));
-        formData.append('language', data.language || 'English');
-        formData.append('primary_color', data.primaryColor || '#6C63FF');
-        formData.append('variants', data.variants || (data.plan === 'basic' ? '3 variants' : '5 variants'));
-        formData.append('welcome_msg', data.welcomeMsg || '');
-        if (data.logo && typeof data.logo === 'string' && data.logo.startsWith('data:image')) {
-            try {
-                const blobRes = await fetch(data.logo);
-                const blob = await blobRes.blob();
-                formData.append('logo', blob, 'logo.png');
-            } catch (e) {
-                console.error("Failed to parse logo data URL in step 5", e);
-            }
-        }
-        res = await fetch(`${API_BASE_URL}/api/onboarding/step/5`, {
-          method: 'POST',
-          headers,
-          body: formData
-        });
-      }
-      
-      if (res && !res.ok) {
-        if (res.status === 401) {
-          localStorage.removeItem('token');
-          router.push('/login');
+      if (IS_ONBOARDING_V2) {
+        if (currentStep === 0) {
+          const sig1 = JSON.stringify(getStep1Payload());
+          if (lastSavedRef.current.step1 !== sig1) {
+            if (!(await saveStep(1, headers))) return;
+            lastSavedRef.current.step1 = sig1;
+          }
+          const sig2 = getStep2Signature();
+          if (lastSavedRef.current.step2 !== sig2) {
+            if (!(await saveStep(2, headers))) return;
+            lastSavedRef.current.step2 = sig2;
+          }
+          const sig3 = JSON.stringify(getStep3Payload());
+          if (lastSavedRef.current.step3 !== sig3) {
+            if (!(await saveStep(3, headers))) return;
+            lastSavedRef.current.step3 = sig3;
+          }
+          setCurrentStep(1);
           return;
         }
-        const errText = await res.text();
-        console.error("Failed at step", currentStep, errText);
-        let parsedErr = errText;
-        try { parsedErr = JSON.parse(errText).detail || errText; } catch(e) {}
-        setErrorMsg(typeof parsedErr === 'string' ? parsedErr : JSON.stringify(parsedErr));
-        return; 
-      }
-      
-      if (currentStep === 4) {
-        const completeRes = await fetch(`${API_BASE_URL}/api/onboarding/complete`, {
-          method: 'POST',
-          headers
-        });
-        if (!completeRes.ok) {
-           const errText = await completeRes.text();
-           let parsedErr = errText;
-           try { parsedErr = JSON.parse(errText).detail || errText; } catch(e) {}
-           if (typeof parsedErr === 'object' && (parsedErr as any).message) parsedErr = (parsedErr as any).message;
-           setErrorMsg(`Failed to complete: ${parsedErr}`);
-           return;
-        }
-        if (completeRes.ok) {
-          const completeData = await completeRes.json();
-          if (completeData.qr_code && completeData.qr_code.scan_url) {
-             updateData({ scanUrl: completeData.qr_code.scan_url });
+
+        if (currentStep === 1) {
+          const sig1 = JSON.stringify(getStep1Payload());
+          if (lastSavedRef.current.step1 !== sig1) {
+            if (!(await saveStep(1, headers))) return;
+            lastSavedRef.current.step1 = sig1;
           }
-          if (!businessSetupTracked.current) {
-            businessSetupTracked.current = true;
-            trackEvent('business_setup_completed', { ...getStoredUTMs() });
+          const sig2 = getStep2Signature();
+          if (lastSavedRef.current.step2 !== sig2) {
+            if (!(await saveStep(2, headers))) return;
+            lastSavedRef.current.step2 = sig2;
           }
+          const sig4 = JSON.stringify(getStep4Payload());
+          if (lastSavedRef.current.step4 !== sig4) {
+            if (!(await saveStep(4, headers))) return;
+            lastSavedRef.current.step4 = sig4;
+          }
+          const sig5 = getStep5Signature();
+          if (lastSavedRef.current.step5 !== sig5) {
+            if (!(await saveStep(5, headers))) return;
+            lastSavedRef.current.step5 = sig5;
+          }
+          if (!lastSavedRef.current.completed) {
+            if (!(await saveComplete(headers))) return;
+            lastSavedRef.current.completed = true;
+          }
+          setCurrentStep(2);
+          return;
         }
+
+        localStorage.setItem('onboarding_completed', 'true');
+        localStorage.setItem('glowqr_business_data', JSON.stringify(data));
+        router.push('/dashboard');
+        return;
       }
 
-      if (currentStep < 5) {
+      // V1 (6-step flow when NEXT_PUBLIC_ONBOARDING_V2 is off)
+      if (currentStep >= 0 && currentStep <= 4) {
+        const apiStep = (currentStep + 1) as 1 | 2 | 3 | 4 | 5;
+        if (!(await saveStep(apiStep, headers))) return;
+        if (currentStep === 4) {
+          if (!(await saveComplete(headers))) return;
+        }
         setCurrentStep(s => s + 1);
       } else {
         localStorage.setItem('onboarding_completed', 'true');
@@ -1410,10 +1575,13 @@ export default function OnboardingWizard() {
   }
 
   const handleBack = () => {
+    setErrorMsg(null)
     if (currentStep > 0) setCurrentStep(s => s - 1)
   }
 
-  const progress = ((currentStep + 1) / 6) * 100
+  const totalSteps = steps.length
+  const isQrStep = currentStep === totalSteps - 1
+  const progress = ((currentStep + 1) / totalSteps) * 100
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-secondary)] text-[var(--color-text-primary)] font-sans antialiased onboarding-root flex flex-col" suppressHydrationWarning>
@@ -1470,22 +1638,39 @@ export default function OnboardingWizard() {
             <span className="px-3 py-1 bg-slate-100 text-slate-400 text-[10px] font-black uppercase tracking-widest rounded-full">Step {currentStep + 1}</span>
             <span className="text-[10px] font-bold text-slate-300 uppercase tracking-[0.3em]">/ {steps[currentStep]?.name || steps[steps.length - 1].name}</span>
           </div>
-          <h2 className="text-3xl font-black text-slate-900 leading-tight">
-            {currentStep === 0 && "Tell us about your brand"}
-            {currentStep === 1 && "Where are you located?"}
-            {currentStep === 2 && "What's your specialty?"}
-            {currentStep === 3 && "Setup your digital menu"}
-            {currentStep === 4 && "Experience Design"}
-            {currentStep === 5 && "Your QR is ready to glow!"}
-          </h2>
-          <p className="text-sm text-slate-400 mt-2">
-            {currentStep === 0 && "Information used to personalize your review experience"}
-            {currentStep === 1 && "Included in reviews to help your local SEO ranking"}
-            {currentStep === 2 && "Helps AI understand your price point and audience"}
-            {currentStep === 3 && "Dishes will be suggested to customers as chips"}
-            {currentStep === 4 && "Choose how your brand feels to customers"}
-            {currentStep === 5 && "Download your QR code and start collecting stars"}
-          </p>
+          {IS_ONBOARDING_V2 ? (
+            <>
+              <h2 className="text-3xl font-black text-slate-900 leading-tight">
+                {currentStep === 0 && "Your business"}
+                {currentStep === 1 && "Your page"}
+                {currentStep === 2 && "Your QR is ready to glow!"}
+              </h2>
+              <p className="text-sm text-slate-400 mt-2">
+                {currentStep === 0 && "Add your business details, Google link, category, and location"}
+                {currentStep === 1 && "Customize your branding, links, menu or services, and optional NFC card"}
+                {currentStep === 2 && "Download your QR code and start collecting stars"}
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="text-3xl font-black text-slate-900 leading-tight">
+                {currentStep === 0 && "Tell us about your brand"}
+                {currentStep === 1 && "Where are you located?"}
+                {currentStep === 2 && "What's your specialty?"}
+                {currentStep === 3 && "Setup your digital menu"}
+                {currentStep === 4 && "Experience Design"}
+                {currentStep === 5 && "Your QR is ready to glow!"}
+              </h2>
+              <p className="text-sm text-slate-400 mt-2">
+                {currentStep === 0 && "Information used to personalize your review experience"}
+                {currentStep === 1 && "Included in reviews to help your local SEO ranking"}
+                {currentStep === 2 && "Helps AI understand your price point and audience"}
+                {currentStep === 3 && "Dishes will be suggested to customers as chips"}
+                {currentStep === 4 && "Choose how your brand feels to customers"}
+                {currentStep === 5 && "Download your QR code and start collecting stars"}
+              </p>
+            </>
+          )}
         </div>
 
         {/* Card Body */}
@@ -1498,12 +1683,41 @@ export default function OnboardingWizard() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.25 }}
             >
-              {currentStep === 0 && <Step1 data={data} updateData={updateData} />}
-              {currentStep === 1 && <Step2 data={data} updateData={updateData} />}
-              {currentStep === 2 && <Step3 data={data} updateData={updateData} />}
-              {currentStep === 3 && <Step4 data={data} updateData={updateData} onSkip={handleNext} />}
-              {currentStep === 4 && <Step5 data={data} updateData={updateData} />}
-              {currentStep === 5 && <Step6 data={data} onPreview={() => setShowPreview(true)} />}
+              {IS_ONBOARDING_V2 ? (
+                <>
+                  {currentStep === 0 && (
+                    <div className="space-y-8">
+                      <Step1 data={data} updateData={updateData} mode="business" />
+                      <SectionHeader>Business Category</SectionHeader>
+                      <Step3 data={data} updateData={updateData} />
+                      <SectionHeader>Location & Contact</SectionHeader>
+                      <Step2 data={data} updateData={updateData} section="location" />
+                    </div>
+                  )}
+                  {currentStep === 1 && (
+                    <div className="space-y-8">
+                      <Step2 data={data} updateData={updateData} section="branding" />
+                      <SectionHeader>Links & Welcome</SectionHeader>
+                      <div className="space-y-6">
+                        <SocialLinksFields data={data} updateData={updateData} />
+                        <Step5 data={data} updateData={updateData} showNfcField={true} />
+                      </div>
+                      <SectionHeader>Menu or Services</SectionHeader>
+                      <Step4 data={data} updateData={updateData} onSkip={handleNext} />
+                    </div>
+                  )}
+                  {currentStep === 2 && <Step6 data={data} onPreview={() => setShowPreview(true)} />}
+                </>
+              ) : (
+                <>
+                  {currentStep === 0 && <Step1 data={data} updateData={updateData} />}
+                  {currentStep === 1 && <Step2 data={data} updateData={updateData} />}
+                  {currentStep === 2 && <Step3 data={data} updateData={updateData} />}
+                  {currentStep === 3 && <Step4 data={data} updateData={updateData} onSkip={handleNext} />}
+                  {currentStep === 4 && <Step5 data={data} updateData={updateData} />}
+                  {currentStep === 5 && <Step6 data={data} onPreview={() => setShowPreview(true)} />}
+                </>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -1529,7 +1743,7 @@ export default function OnboardingWizard() {
           </div>
           
           <div className="flex-1 flex justify-center">
-            <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Step {currentStep + 1} of 6</span>
+            <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Step {currentStep + 1} of {totalSteps}</span>
           </div>
           
           <div className="flex-1 flex justify-end">
@@ -1542,7 +1756,7 @@ export default function OnboardingWizard() {
                 <RefreshCw className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  {currentStep === 5 ? 'Go to Dashboard' : 'Next Step'}
+                  {isQrStep ? 'Go to Dashboard' : 'Next Step'}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
@@ -1555,7 +1769,7 @@ export default function OnboardingWizard() {
 
       {/* Simulation Preview Modal (Always Modal now) */}
       <AnimatePresence>
-        {showPreview && currentStep === 5 && (
+        {showPreview && isQrStep && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-4">
              <motion.div 
                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}

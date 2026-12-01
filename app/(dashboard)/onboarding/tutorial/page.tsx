@@ -34,7 +34,13 @@ export default function TutorialPage() {
             </div>
           </div>
           
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/onboarding"
+              className="px-4 py-2.5 text-sm font-bold text-slate-300 hover:text-white underline underline-offset-4 transition-colors"
+            >
+              Skip tutorial
+            </Link>
             <a 
               href="/onboarding"
               target="_blank"
