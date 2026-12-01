@@ -58,15 +58,18 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
   };
 
   const rawCat = ((data.business_category || data.category || "")).toLowerCase().trim();
-  const isFoodCategory = (rawCat.includes('restaurant') || rawCat.includes('cafe') ||
+  const explicitBusinessType = (data.business_type || "").toLowerCase().trim();
+  const legacyFoodCategory = (rawCat.includes('restaurant') || rawCat.includes('cafe') ||
     rawCat.includes('food') || rawCat.includes('bar') || rawCat.includes('bakery') ||
     rawCat.includes('qsr') || rawCat.includes('lounge')) && !rawCat.includes('barber');
   // Bug 2: used only for Step 1 label — includes fine dining / cloud kitchen
-  const isFoodLabelCategory = (
+  const legacyFoodLabelCategory = (
     rawCat.includes('restaurant') || rawCat.includes('cafe') || rawCat.includes('food') ||
     rawCat.includes('bar') || rawCat.includes('bakery') || rawCat.includes('qsr') || rawCat.includes('lounge') ||
     rawCat.includes('fine dining') || rawCat.includes('finedining') || rawCat.includes('cloud kitchen') || rawCat.includes('cloudkitchen')
   ) && !rawCat.includes('barber');
+  const isFoodCategory = explicitBusinessType === 'food' ? true : explicitBusinessType === 'service' ? false : legacyFoodCategory;
+  const isFoodLabelCategory = explicitBusinessType === 'food' ? true : explicitBusinessType === 'service' ? false : legacyFoodLabelCategory;
 
   const parsedMenuData = useMemo(() => {
     let rawData = data.menu_data || data.menuCategories;
@@ -133,12 +136,15 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
       return servicesStr.split('\n').filter(Boolean).map((name: string, i: number) => ({ id: `srv_${i}`, name: name.trim() }));
     }
 
-    if (isNonFoodCategory(data.business_category || data.category) || !isFoodLabelCategory) {
+    const isExplicitFood = explicitBusinessType === 'food';
+    const isServiceBusiness = explicitBusinessType === 'service' || (!isExplicitFood && (isNonFoodCategory(data.business_category || data.category) || !isFoodLabelCategory));
+
+    if (isServiceBusiness) {
       return getDefaultServiceChips(data.business_category || data.category);
     }
 
     return [];
-  }, [data.menu_data, data.menuCategories, data.menuItems, data.menu_items, data.highlighted_dishes, data.highlightDishes, data.business_category, data.category, isTaxFirm, isJewellery, isEducation, isSalon, isGym, isRealEstate, isDoctorClinic, isDentalClinic, isGrocery, isFoodLabelCategory, parsedMenuData]);
+  }, [data.menu_data, data.menuCategories, data.menuItems, data.menu_items, data.highlighted_dishes, data.highlightDishes, data.business_category, data.category, explicitBusinessType, isTaxFirm, isJewellery, isEducation, isSalon, isGym, isRealEstate, isDoctorClinic, isDentalClinic, isGrocery, isFoodLabelCategory, parsedMenuData]);
 
   const themeVars = useMemo(() => getThemeVariables(business.plan, business.primaryColor), [business.plan, business.primaryColor]);
 
@@ -242,7 +248,10 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
     };
     
     const rawCategory = data.business_category || '';
-    const displayCategory = categoryMap[rawCategory.toLowerCase()] || rawCategory;
+    const customLabel = (data.category_label || '').trim();
+    const displayCategory = rawCategory.toLowerCase() === 'other'
+      ? 'other'
+      : (categoryMap[rawCategory.toLowerCase()] || rawCategory);
     
     try {
       const res = await fetch(`${API_BASE_URL}/api/scan/generate-review`, {
@@ -252,6 +261,8 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
           qr_slug: data.qr_slug || window.location.pathname.split('/').pop() || '',
           business_name: business.name,
           category: displayCategory,
+          ...(customLabel ? { category_label: customLabel } : {}),
+          ...(explicitBusinessType ? { business_type: explicitBusinessType } : {}),
           tagline: business.tagline,
           overall_rating: ratings.overall,
           // Bug 6: only send sub-ratings for food categories
@@ -483,7 +494,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                         className={`shrink-0 px-3 py-2 rounded-full text-[13px] font-[500] flex items-center gap-2 transition-all`}
                         style={isSelected ? { backgroundColor: 'var(--accent)', color: 'white' } : { backgroundColor: '#F3F4F7', color: '#62687A' }}
                       >
-                        {isTaxFirm ? <Briefcase className="w-3 h-3 opacity-70" /> : isJewellery ? <Sparkles className="w-3 h-3 opacity-70" /> : isEducation ? <GraduationCap className="w-3 h-3 opacity-70" /> : isSalon ? <Sparkles className="w-3 h-3 opacity-70" /> : isGym ? <Check className="w-3 h-3 opacity-70" /> : isRealEstate ? <MapPin className="w-3 h-3 opacity-70" /> : isDoctorClinic || isDentalClinic ? <Check className="w-3 h-3 opacity-70" /> : isGrocery ? <Check className="w-3 h-3 opacity-70" /> : <Utensils className="w-3 h-3 opacity-70" />} {item.name}
+                        {isTaxFirm ? <Briefcase className="w-3 h-3 opacity-70" /> : isJewellery ? <Sparkles className="w-3 h-3 opacity-70" /> : isEducation ? <GraduationCap className="w-3 h-3 opacity-70" /> : isSalon ? <Sparkles className="w-3 h-3 opacity-70" /> : isGym ? <Check className="w-3 h-3 opacity-70" /> : isRealEstate ? <MapPin className="w-3 h-3 opacity-70" /> : isDoctorClinic || isDentalClinic ? <Check className="w-3 h-3 opacity-70" /> : isGrocery ? <Check className="w-3 h-3 opacity-70" /> : !isFoodCategory ? <Check className="w-3 h-3 opacity-70" /> : <Utensils className="w-3 h-3 opacity-70" />} {item.name}
                       </button>
                     )
                   })}

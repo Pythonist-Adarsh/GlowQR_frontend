@@ -169,6 +169,63 @@ const SectionHeader = ({ children }: { children: string }) => (
 
 const Step1 = ({ data, updateData }: any) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [mapsLink, setMapsLink] = useState('');
+  const [lookingUp, setLookingUp] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookupSuccess, setLookupSuccess] = useState(false);
+
+  const handleLookup = async () => {
+    const trimmed = mapsLink.trim();
+    if (!trimmed) {
+      setLookupError('Paste a Google Maps link first.');
+      setLookupSuccess(false);
+      return;
+    }
+    setLookingUp(true);
+    setLookupError(null);
+    setLookupSuccess(false);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE_URL}/api/onboarding/lookup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ url: trimmed }),
+      });
+      if (!res.ok) {
+        setLookupError('Could not fetch details. You can fill the form manually below.');
+        return;
+      }
+      const json = await res.json();
+      if (!json.found) {
+        setLookupError(json.reason || 'Could not find that business. Please fill the fields manually.');
+        return;
+      }
+      const nextCat = json.category || data.category || 'restaurant';
+      updateData({
+        name: json.name || data.name,
+        googleReviewUrl: json.google_review_url || data.googleReviewUrl,
+        placeId: json.place_id || data.placeId,
+        currentRating: json.rating !== null && json.rating !== undefined ? json.rating : data.currentRating,
+        reviewCount: json.review_count !== null && json.review_count !== undefined ? json.review_count : data.reviewCount,
+        website: json.website || data.website,
+        phone: json.phone || data.phone,
+        address: json.address || data.address,
+        city: json.city || data.city,
+        area: json.area || data.area,
+        category: nextCat,
+        categoryLabel: nextCat === 'other' ? (json.suggested_label || data.categoryLabel || '') : '',
+        businessType: json.suggested_business_type || (isNonFoodCategory(nextCat) ? 'service' : 'food'),
+      });
+      setLookupSuccess(true);
+    } catch {
+      setLookupError('Lookup failed. You can still enter your details manually below.');
+    } finally {
+      setLookingUp(false);
+    }
+  };
 
   return (
   <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
@@ -179,6 +236,40 @@ const Step1 = ({ data, updateData }: any) => {
       variant="info"
     />
     <div className="space-y-6">
+      <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+            Paste Google Maps link <Badge type="optional">optional</Badge>
+          </label>
+        </div>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={mapsLink}
+            onChange={(e) => setMapsLink(e.target.value)}
+            placeholder="https://maps.app.goo.gl/... or Google Maps URL"
+            className="flex-1 bg-white border border-[var(--color-border-default)] rounded-xl px-4 py-2.5 text-sm focus:border-[var(--color-brand-primary)] outline-none transition-all placeholder:text-slate-300"
+          />
+          <button
+            type="button"
+            onClick={handleLookup}
+            disabled={lookingUp}
+            className="px-4 py-2.5 rounded-xl bg-[var(--color-brand-primary)] text-white text-xs font-bold hover:opacity-90 disabled:opacity-50 whitespace-nowrap flex items-center gap-1.5"
+          >
+            {lookingUp ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+            {lookingUp ? 'Fetching...' : 'Fetch details'}
+          </button>
+        </div>
+        {lookupError && (
+          <p className="text-[11px] font-medium text-amber-700">{lookupError}</p>
+        )}
+        {lookupSuccess && (
+          <p className="text-[11px] font-semibold text-emerald-700">
+            Details prefilled from Google Maps — check these details below and on the next steps.
+          </p>
+        )}
+      </div>
+
       <InputField 
         label="Business Name" 
         badge="required"
@@ -228,8 +319,13 @@ const Step1 = ({ data, updateData }: any) => {
           onClick={() => setShowAdvanced(prev => !prev)}
           className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-100/60 transition-colors"
         >
-          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
             Advanced (optional)
+            {data.placeId && (
+              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold normal-case tracking-normal">
+                Auto-filled
+              </span>
+            )}
           </span>
           <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${showAdvanced ? 'rotate-90' : ''}`} />
         </button>
@@ -394,18 +490,32 @@ const Step3 = ({ data, updateData }: any) => {
     { id: 'doctor clinic', name: 'Doctor Clinic', icon: 'Stethoscope', enabled: true },
     { id: 'grocery/general retail', name: 'Grocery/Retail', icon: 'ShoppingBag', enabled: true },
     { id: 'dental clinic', name: 'Dental Clinic', icon: 'Stethoscope', enabled: true },
-    { id: 'other', name: 'Other', icon: 'Layout', enabled: false },
+    { id: 'other', name: 'Other', icon: 'Layout', enabled: true },
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="grid grid-cols-4 gap-3 max-h-[300px] overflow-y-auto custom-scrollbar pr-2 py-1">
         {categories.map(cat => (
           <button 
             key={cat.id}
             type="button"
             disabled={!cat.enabled}
-            onClick={() => { if (cat.enabled) updateData({ category: cat.id }) }}
+            onClick={() => {
+              if (!cat.enabled) return;
+              if (cat.id === 'other') {
+                updateData({
+                  category: 'other',
+                  businessType: data.businessType || 'service',
+                });
+              } else {
+                updateData({
+                  category: cat.id,
+                  categoryLabel: '',
+                  businessType: isNonFoodCategory(cat.id) ? 'service' : 'food',
+                });
+              }
+            }}
             className={`relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all overflow-hidden ${!cat.enabled ? 'opacity-50 cursor-not-allowed bg-slate-800/50 border-slate-700/50 text-slate-400' : data.category === cat.id ? 'border-[var(--color-brand-primary)] bg-white text-[var(--color-brand-primary)]' : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-600'}`}
           >
             <span className="mb-2"><IconByName name={cat.icon} className="w-6 h-6" /></span>
@@ -418,6 +528,43 @@ const Step3 = ({ data, updateData }: any) => {
           </button>
         ))}
       </div>
+
+      {data.category === 'other' && (
+        <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-4">
+          <InputField
+            label="Your business type"
+            badge="optional"
+            value={data.categoryLabel || ''}
+            onChange={(e: any) => updateData({ categoryLabel: e.target.value })}
+            placeholder="e.g. Yoga Studio, Pet Grooming, Car Wash"
+            hint="Helps tailor review wording to your business"
+          />
+          <div className="space-y-2">
+            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block">
+              Do you serve a menu or services?
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { id: 'food', label: 'Menu (Food & Drinks)' },
+                { id: 'service', label: 'Services' },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => updateData({ businessType: opt.id })}
+                  className={`py-3 px-4 rounded-xl border-2 text-xs font-bold transition-all ${
+                    (data.businessType || 'service') === opt.id
+                      ? 'border-[var(--color-brand-primary)] bg-white text-[var(--color-brand-primary)]'
+                      : 'border-slate-200 bg-white/60 text-slate-600 hover:border-slate-300'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -570,7 +717,9 @@ const Step4 = ({ data, updateData, onSkip }: any) => {
   const isDoctorClinicCategory = data.category === 'doctor clinic';
   const isGroceryCategory = data.category === 'grocery/general retail';
   const isDentalClinicCategory = data.category === 'dental clinic';
-  const isServiceCategory = isNonFoodCategory(data.category);
+  const isServiceCategory = data.businessType
+    ? data.businessType === 'service'
+    : isNonFoodCategory(data.category);
 
   return (
     <div className="space-y-6">
@@ -956,7 +1105,7 @@ export default function OnboardingWizard() {
     currentRating: 0.0, reviewCount: 0,
     city: '', area: '', address: '', phone: '', whatsapp: '', email: '',
     openTime: '09:00', closeTime: '22:00', daysOpen: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    category: 'restaurant', spendRange: '₹500–₹1000', speciality: '', dietary: [],
+    category: 'restaurant', categoryLabel: '', businessType: '', spendRange: '₹500–₹1000', speciality: '', dietary: [],
     theme: 'free', primaryColor: '#6C63FF', variants: '3 variants', language: 'English',
     logo: null,
     plan: 'basic',
@@ -969,6 +1118,27 @@ export default function OnboardingWizard() {
   })
 
   useEffect(() => {
+    const enabledCategories = [
+      'restaurant', 'cafe', 'fastfood', 'bar', 'bakery', 'foodcourt',
+      'jewellery', 'tax / ca firm', 'education', 'salon', 'gym', 'real_estate',
+      'doctor clinic', 'grocery/general retail', 'dental clinic', 'other',
+    ];
+    let queryCategory: string | null = null;
+    if (typeof window !== 'undefined') {
+      const rawParam = new URLSearchParams(window.location.search).get('category');
+      if (rawParam) {
+        const matched = enabledCategories.find(c => c.toLowerCase() === rawParam.trim().toLowerCase());
+        if (matched) {
+          queryCategory = matched;
+          setData((prev: any) => ({
+            ...prev,
+            category: matched,
+            businessType: matched === 'other' ? (prev.businessType || 'service') : (isNonFoodCategory(matched) ? 'service' : 'food'),
+          }));
+        }
+      }
+    }
+
     const token = localStorage.getItem('token');
     if (!token) return;
     setIsNewUser(localStorage.getItem('onboarding_completed') !== 'true');
@@ -1016,7 +1186,9 @@ export default function OnboardingWizard() {
               openTime: parsed.business_hours?.opening ?? prev.openTime,
               closeTime: parsed.business_hours?.closing ?? prev.closeTime,
               daysOpen: parsed.business_hours?.days ?? prev.daysOpen,
-              category: parsed.category ?? prev.category,
+              category: parsed.category ?? queryCategory ?? prev.category,
+              categoryLabel: parsed.category_label ?? prev.categoryLabel,
+              businessType: parsed.business_type ?? prev.businessType,
               spendRange: parsed.price_range ?? prev.spendRange,
               speciality: parsed.cuisine_speciality ?? prev.speciality,
               dietary: parsed.dietary_options ?? prev.dietary,
@@ -1108,17 +1280,26 @@ export default function OnboardingWizard() {
           body: formData
         });
       } else if (currentStep === 2) {
+        const step3Payload: Record<string, any> = {
+          category: data.category,
+          price_range: data.spendRange,
+          cuisine_speciality: data.speciality,
+        };
+        if (data.category === 'other' && data.categoryLabel && data.categoryLabel.trim()) {
+          step3Payload.category_label = data.categoryLabel.trim();
+        }
+        if (data.businessType) {
+          step3Payload.business_type = data.businessType;
+        }
         res = await fetch(`${API_BASE_URL}/api/onboarding/step/3`, {
           method: 'POST',
           headers: { ...headers, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            category: data.category,
-            price_range: data.spendRange,
-            cuisine_speciality: data.speciality
-          })
+          body: JSON.stringify(step3Payload)
         });
       } else if (currentStep === 3) {
-        const isNonFood = isNonFoodCategory(data.category);
+        const isNonFood = data.businessType
+          ? data.businessType === 'service'
+          : isNonFoodCategory(data.category);
         
         let finalMenuCategories = data.menuCategories || [];
         const selectedServicesList = data.highlightDishes ? data.highlightDishes.split('\n').filter(Boolean) : [];
