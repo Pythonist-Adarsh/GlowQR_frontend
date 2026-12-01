@@ -1,10 +1,43 @@
 export function hexToRgb(hex: string) {
-  let c = hex.replace('#', '');
+  let c = (hex || '').replace('#', '').trim();
   if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+  if (!/^[0-9a-fA-F]{6}$/.test(c)) {
+    return { r: 47, g: 95, b: 224 };
+  }
   const r = parseInt(c.substring(0, 2), 16);
   const g = parseInt(c.substring(2, 4), 16);
   const b = parseInt(c.substring(4, 6), 16);
   return { r, g, b };
+}
+
+function channelToLinear(value: number): number {
+  const srgb = value / 255;
+  return srgb <= 0.03928 ? srgb / 12.92 : Math.pow((srgb + 0.055) / 1.055, 2.4);
+}
+
+export function getRelativeLuminance(hex: string): number {
+  const { r, g, b } = hexToRgb(hex);
+  return 0.2126 * channelToLinear(r) + 0.7152 * channelToLinear(g) + 0.0722 * channelToLinear(b);
+}
+
+export function getContrastRatio(lumA: number, lumB: number): number {
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+export function getBrandContrast(brandColor: string) {
+  const lum = getRelativeLuminance(brandColor);
+  const contrastWhite = getContrastRatio(lum, 1);
+  const contrastBlack = getContrastRatio(lum, 0);
+  const isDarkText = contrastBlack > contrastWhite;
+  return {
+    textColor: isDarkText ? '#111111' : '#FFFFFF',
+    isDarkText,
+    contrastWhite,
+    contrastBlack,
+    isTooLight: contrastWhite < 1.8,
+  };
 }
 
 export function getThemeVariables(plan: string, brandColor: string) {
@@ -15,10 +48,12 @@ export function getThemeVariables(plan: string, brandColor: string) {
   const accentColor = isOldDefault ? '#2F5FE0' : brandColor;
 
   const { r, g, b } = hexToRgb(accentColor);
+  const { textColor } = getBrandContrast(accentColor);
 
   return {
     '--accent': accentColor,
     '--accent-rgb': `${r}, ${g}, ${b}`,
+    '--accent-text': textColor,
     '--bg-primary': '#FAFAF8',
     '--bg-card': '#FFFFFF',
     '--text-primary': '#1F2430',

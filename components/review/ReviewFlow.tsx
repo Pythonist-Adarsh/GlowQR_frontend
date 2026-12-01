@@ -471,7 +471,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                         onClick={() => setSelectedCategoryTab(cat.category)}
                         className={`shrink-0 px-4 py-2 rounded-full text-[13px] tracking-[0.3px] font-[500] transition-all`}
                         style={selectedCategoryTab === cat.category 
-                          ? { backgroundColor: 'var(--accent)', color: 'white' } 
+                          ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' } 
                           : { backgroundColor: '#F3F4F7', color: '#62687A' }}
                       >
                         {cat.category}
@@ -492,7 +492,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                           return [...prev, item.id];
                         })}
                         className={`shrink-0 px-3 py-2 rounded-full text-[13px] font-[500] flex items-center gap-2 transition-all`}
-                        style={isSelected ? { backgroundColor: 'var(--accent)', color: 'white' } : { backgroundColor: '#F3F4F7', color: '#62687A' }}
+                        style={isSelected ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' } : { backgroundColor: '#F3F4F7', color: '#62687A' }}
                       >
                         {isTaxFirm ? <Briefcase className="w-3 h-3 opacity-70" /> : isJewellery ? <Sparkles className="w-3 h-3 opacity-70" /> : isEducation ? <GraduationCap className="w-3 h-3 opacity-70" /> : isSalon ? <Sparkles className="w-3 h-3 opacity-70" /> : isGym ? <Check className="w-3 h-3 opacity-70" /> : isRealEstate ? <MapPin className="w-3 h-3 opacity-70" /> : isDoctorClinic || isDentalClinic ? <Check className="w-3 h-3 opacity-70" /> : isGrocery ? <Check className="w-3 h-3 opacity-70" /> : !isFoodCategory ? <Check className="w-3 h-3 opacity-70" /> : <Utensils className="w-3 h-3 opacity-70" />} {item.name}
                       </button>
@@ -511,7 +511,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                     <button 
                       key={type} onClick={() => setSpendRange(type)}
                       className={`shrink-0 px-4 py-2 rounded-full text-[13px] tracking-[0.3px] transition-all font-[500]`}
-                      style={spendRange === type ? { backgroundColor: 'var(--accent)', color: 'white' } : { backgroundColor: '#F3F4F7', color: '#62687A' }}
+                      style={spendRange === type ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' } : { backgroundColor: '#F3F4F7', color: '#62687A' }}
                     >
                       {type}
                     </button>
@@ -548,7 +548,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                   onClick={handleGenerateReview}
                   disabled={ratings.overall === 0 || isGenerating || showEmpathy}
                   className="w-full py-4 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                  style={{ backgroundColor: 'var(--accent)', color: 'white' }}
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' }}
                 >
                   {isGenerating || showEmpathy ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating Review...</> : <><Sparkles className="w-4 h-4" /> Continue</>}
                 </button>
@@ -556,7 +556,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                 <button 
                   onClick={nextStep}
                   className="w-full py-4 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-                  style={{ backgroundColor: 'var(--accent)', color: 'white' }}
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' }}
                 >
                   Continue <ArrowRight className="w-4 h-4" />
                 </button>
@@ -655,7 +655,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                 onClick={handleGenerateReview}
                 disabled={ratings.overall === 0 || isGenerating}
                 className="w-full py-4 mt-6 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ backgroundColor: 'var(--accent)', color: 'white' }}
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' }}
               >
                 {isGenerating ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating AI Review...</> : <><Sparkles className="w-4 h-4" /> Generate my review</>}
               </button>
@@ -734,7 +734,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                           <span className="text-[11px] font-[600] text-[var(--accent)] tracking-[0.3px]">✏️ Editable</span>
                         )}
                         {activeReviewIndex === idx && (
-                          <div className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--accent)] text-white">
+                          <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' }}>
                             <Check className="w-3 h-3" />
                           </div>
                         )}
@@ -781,7 +781,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                     onClick={handlePostReview}
                     disabled={isRedirecting}
                     className="w-full py-4 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] mb-3 disabled:opacity-60 disabled:cursor-not-allowed"
-                    style={isCopied ? { backgroundColor: 'var(--success-main)', color: '#fff' } : { backgroundColor: 'var(--accent)', color: 'white' }}
+                    style={isCopied ? { backgroundColor: 'var(--success-main)', color: '#fff' } : { backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' }}
                   >
                     {isCopied ? (
                       <>✓ Review copied — opening Google...</>
@@ -795,7 +795,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                   onClick={handlePostReview}
                   disabled={isRedirecting}
                   className="w-full py-4 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] mb-3 disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={isCopied ? { backgroundColor: 'var(--success-main)', color: '#fff' } : { backgroundColor: 'var(--accent)', color: 'white' }}
+                  style={isCopied ? { backgroundColor: 'var(--success-main)', color: '#fff' } : { backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' }}
                 >
                   {isCopied ? (
                     <>✓ Review copied — opening Google...</>
