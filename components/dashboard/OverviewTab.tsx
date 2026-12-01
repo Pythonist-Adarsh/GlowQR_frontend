@@ -13,6 +13,7 @@ import {
   AlertCircle,
   ThumbsDown,
   Eye,
+  Briefcase,
 } from "lucide-react";
 import {
   BarChart,
@@ -546,7 +547,9 @@ export function OverviewTab({
     const data = analyticsSummary?.reviews_data;
     
     const catLower = b.category?.toLowerCase() || "";
-    const isFoodCategory = ['restaurant', 'cafe', 'food', 'bar', 'bakery', 'qsr', 'lounge'].some(c => catLower.includes(c));
+    const isFoodCategory = b.business_type
+      ? b.business_type === "food"
+      : (['restaurant', 'cafe', 'food', 'bar', 'bakery', 'qsr', 'lounge'].some(c => catLower.includes(c)) && !isNonFoodCategory(b.category));
     const defaultTopTitle = isFoodCategory ? "Top Menu Items" : "Top Services";
     const defaultYourTitle = isFoodCategory ? "Your Menu Items" : "Your Services";
     
@@ -870,7 +873,9 @@ export function OverviewTab({
             <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm col-span-1 md:col-span-2">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center">🍔</span>
+                  <span className={`w-8 h-8 rounded-full flex items-center justify-center ${isFoodCategory ? 'bg-orange-100 text-orange-500' : 'bg-indigo-100 text-indigo-600'}`}>
+                    {isFoodCategory ? '🍔' : <Briefcase className="w-4 h-4" />}
+                  </span>
                   {yourItemsTitle}
                 </h3>
               </div>

@@ -4,8 +4,8 @@ import type { NextRequest } from 'next/server'
 export function middleware(request: NextRequest) {
   const host = request.headers.get('host') || '';
   
-  // Auto-redirect any old physical QR codes scanning the vercel domain
-  if (host.includes('vercel.app')) {
+  // Auto-redirect any old physical QR codes scanning the vercel domain in production
+  if (process.env.VERCEL_ENV === 'production' && host.includes('vercel.app')) {
     const url = request.nextUrl.clone();
     url.host = 'glowqr.com';
     url.port = '';

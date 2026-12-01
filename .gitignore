@@ -4,3 +4,9 @@ node_modules/
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+.vercel
