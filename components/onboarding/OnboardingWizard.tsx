@@ -86,7 +86,7 @@ import { GlowLogo } from '@/components/GlowLogo'
 
 const ReviewPageOrchestrator = lazy(() => import('@/components/review/ReviewPageOrchestrator').then(mod => ({ default: mod.ReviewPageOrchestrator })));
 import { API_BASE_URL } from '@/lib/api-config';
-import { getServicePresets, isNonFoodCategory } from '@/lib/categoryServices';
+import { getServicePresets, isNonFoodCategory, normalizeCategory } from '@/lib/categoryServices';
 import { consumeOnboardingParams } from '@/lib/onboardingParams';
 import { getBrandContrast, getThemeVariables } from '@/components/review/themeUtils';
 
@@ -300,6 +300,7 @@ const Step1 = ({ data, updateData, mode = 'full' }: any) => {
         category: nextCat,
         categoryLabel: nextCat === 'other' ? (json.suggested_label || data.categoryLabel || '') : '',
         businessType: json.suggested_business_type || (isNonFoodCategory(nextCat) ? 'service' : 'food'),
+        categoryDetectedVersion: (data.categoryDetectedVersion || 0) + 1,
       });
       setLookupSuccess(true);
     } catch {
@@ -599,41 +600,66 @@ const Step3 = ({ data, updateData }: any) => {
     { id: 'other', name: 'Other', icon: 'LayoutGrid', enabled: true },
   ];
 
+  const visibleCategories = categories.filter(cat => cat.enabled);
+  const matchedCat =
+    visibleCategories.find(c => c.id === data.category) ||
+    visibleCategories.find(c => c.id === normalizeCategory(data.category)) ||
+    null;
+  const hasDetected = (data.categoryDetectedVersion || 0) > 0 && Boolean(matchedCat);
+  const [showGrid, setShowGrid] = useState(!hasDetected);
+
+  useEffect(() => {
+    if ((data.categoryDetectedVersion || 0) > 0 && matchedCat) {
+      setShowGrid(false);
+    }
+  }, [data.categoryDetectedVersion]);
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-4 gap-3 max-h-[300px] overflow-y-auto custom-scrollbar pr-2 py-1">
-        {categories.map(cat => (
-          <button 
-            key={cat.id}
+      {!showGrid && matchedCat ? (
+        <div className="flex items-center justify-between px-4 py-3 rounded-2xl border border-[var(--color-border-default)] bg-[var(--color-bg-secondary)]">
+          <div className="flex items-center gap-2.5 text-sm font-bold text-[var(--color-text-primary)]">
+            <IconByName name={matchedCat.icon} className="w-4 h-4 text-[var(--color-text-secondary)]" />
+            <span>
+              Detected: {matchedCat.id === 'other' && data.categoryLabel ? data.categoryLabel : matchedCat.name}
+            </span>
+          </div>
+          <button
             type="button"
-            disabled={!cat.enabled}
-            onClick={() => {
-              if (!cat.enabled) return;
-              if (cat.id === 'other') {
-                updateData({
-                  category: 'other',
-                  businessType: data.businessType || 'service',
-                });
-              } else {
-                updateData({
-                  category: cat.id,
-                  categoryLabel: '',
-                  businessType: isNonFoodCategory(cat.id) ? 'service' : 'food',
-                });
-              }
-            }}
-            className={`relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all overflow-hidden ${!cat.enabled ? 'opacity-50 cursor-not-allowed bg-[var(--color-bg-secondary)] border-[var(--color-border-default)] text-[var(--color-text-tertiary)]' : data.category === cat.id ? 'border-[var(--color-text-primary)] bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] shadow-sm' : 'border-[var(--color-border-default)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:border-[var(--color-text-tertiary)]'}`}
+            onClick={() => setShowGrid(true)}
+            className="text-xs font-bold text-[var(--color-text-primary)] underline underline-offset-4 hover:opacity-80"
           >
-            <span className="mb-2"><IconByName name={cat.icon} className="w-6 h-6" /></span>
-            <span className="text-[9px] font-black uppercase tracking-widest text-center">{cat.name}</span>
-            {!cat.enabled && (
-              <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center">
-                <span className="text-[8px] font-black text-white bg-slate-900/80 px-2 py-1 rounded-full border border-slate-700 uppercase tracking-widest">Soon</span>
-              </div>
-            )}
+            Change
           </button>
-        ))}
-      </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-1">
+          {visibleCategories.map(cat => (
+            <button 
+              key={cat.id}
+              type="button"
+              onClick={() => {
+                if (cat.id === 'other') {
+                  updateData({
+                    category: 'other',
+                    businessType: data.businessType || 'service',
+                  });
+                } else {
+                  updateData({
+                    category: cat.id,
+                    categoryLabel: '',
+                    businessType: isNonFoodCategory(cat.id) ? 'service' : 'food',
+                  });
+                }
+              }}
+              className={`relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all overflow-hidden ${data.category === cat.id ? 'border-[var(--color-text-primary)] bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] shadow-sm' : 'border-[var(--color-border-default)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:border-[var(--color-text-tertiary)]'}`}
+            >
+              <span className="mb-2"><IconByName name={cat.icon} className="w-6 h-6" /></span>
+              <span className="text-[9px] font-black uppercase tracking-widest text-center">{cat.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {data.category === 'other' && (
         <div className="p-5 rounded-2xl border border-[var(--color-border-default)] bg-[var(--color-bg-secondary)] space-y-4">
@@ -1233,7 +1259,7 @@ export default function OnboardingWizard() {
     currentRating: 0.0, reviewCount: 0,
     city: '', area: '', address: '', phone: '', whatsapp: '', email: '',
     openTime: '09:00', closeTime: '22:00', daysOpen: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    category: 'restaurant', categoryLabel: '', businessType: '', spendRange: '₹500–₹1000', speciality: '', dietary: [],
+    category: 'restaurant', categoryLabel: '', businessType: '', categoryDetectedVersion: 0, spendRange: '₹500–₹1000', speciality: '', dietary: [],
     theme: 'free', primaryColor: '#6C63FF', variants: '3 variants', language: 'English',
     welcomeMsg: '', nfcCardId: '', leadRef: '',
     logo: null,
@@ -1269,6 +1295,7 @@ export default function OnboardingWizard() {
           ? {
               category: matched,
               businessType: matched === 'other' ? (prev.businessType || 'service') : (isNonFoodCategory(matched) ? 'service' : 'food'),
+              categoryDetectedVersion: (prev.categoryDetectedVersion || 0) + 1,
             }
           : {}),
         ...(leadRef ? { leadRef } : {}),
@@ -1323,6 +1350,7 @@ export default function OnboardingWizard() {
               category: parsed.category ?? queryCategory ?? prev.category,
               categoryLabel: parsed.category_label ?? prev.categoryLabel,
               businessType: parsed.business_type ?? prev.businessType,
+              categoryDetectedVersion: (parsed.category || queryCategory) ? (prev.categoryDetectedVersion || 0) + 1 : prev.categoryDetectedVersion,
               spendRange: parsed.price_range ?? prev.spendRange,
               speciality: parsed.cuisine_speciality ?? prev.speciality,
               dietary: parsed.dietary_options ?? prev.dietary,
