@@ -1417,16 +1417,23 @@ export default function OnboardingWizard() {
     return false;
   };
 
-  const getStep1Payload = () => ({
-    name: data.name,
-    tagline: data.tagline,
-    google_review_url: data.googleReviewUrl,
-    website: data.website,
-    instagram_url: data.instagramUrl,
-    place_id: data.placeId,
-    google_rating: parseFloat(data.currentRating) || 0.0,
-    review_count: parseInt(data.reviewCount, 10) || 0
-  });
+  const getStep1Payload = () => {
+    const trimmedName = (data.name || '').trim();
+    const resolvedTagline =
+      (data.tagline || '').trim() ||
+      (data.welcomeMsg || '').trim() ||
+      (trimmedName ? `Welcome to ${trimmedName}` : '');
+    return {
+      name: data.name,
+      tagline: resolvedTagline,
+      google_review_url: data.googleReviewUrl,
+      website: data.website,
+      instagram_url: data.instagramUrl,
+      place_id: data.placeId,
+      google_rating: parseFloat(data.currentRating) || 0.0,
+      review_count: parseInt(data.reviewCount, 10) || 0
+    };
+  };
 
   const getStep2Signature = () => JSON.stringify({
     city: data.city || '',
