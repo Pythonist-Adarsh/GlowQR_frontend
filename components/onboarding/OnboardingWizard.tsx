@@ -1740,7 +1740,7 @@ export default function OnboardingWizard() {
         {/* Centered Wizard Card */}
         <div className="w-full max-w-[700px] glass-card rounded-[2.5rem] flex flex-col overflow-hidden relative shadow-2xl mx-auto">
           {/* Progress Bar */}
-        <div className="absolute top-0 left-0 right-0 h-[3px] bg-[var(--color-bg-secondary)] z-10">
+        <div className="absolute top-0 left-0 right-0 h-[3px] bg-[var(--color-bg-secondary)] z-30">
           <motion.div 
             className="h-full bg-[var(--color-text-primary)] shadow-[0_0_10px_rgba(26,138,60,0.3)]"
             animate={{ width: `${progress}%` }}
@@ -1749,7 +1749,7 @@ export default function OnboardingWizard() {
         </div>
 
         {/* Card Header */}
-        <div className="p-10 pb-0">
+        <div className="relative z-20 bg-[var(--color-bg-primary)] p-10 pb-6 border-b border-[var(--color-border-default)]">
           <div className="flex items-center gap-2 mb-2">
             <span className="px-3 py-1 bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] border border-[var(--color-border-default)] text-[10px] font-black uppercase tracking-widest rounded-full">Step {currentStep + 1}</span>
             <span className="text-[10px] font-bold text-[var(--color-text-tertiary)] uppercase tracking-[0.3em]">/ {steps[currentStep]?.name || steps[steps.length - 1].name}</span>
@@ -1792,7 +1792,7 @@ export default function OnboardingWizard() {
         </div>
 
         {/* Card Body */}
-        <div className="p-10 max-h-[65vh] overflow-y-auto custom-scrollbar">
+        <div className="relative z-10 p-10 max-h-[65vh] overflow-y-auto custom-scrollbar">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}
