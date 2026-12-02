@@ -227,17 +227,21 @@ const WebsiteField = ({ data, updateData }: any) => (
   />
 );
 
+const InstagramField = ({ data, updateData }: any) => (
+  <InputField 
+    label="Instagram Profile URL" 
+    badge="optional"
+    value={data.instagramUrl} 
+    onChange={(e: any) => updateData({ instagramUrl: e.target.value })} 
+    placeholder="https://instagram.com/yourbusiness"
+    hint="Used to build follower relationships on premium plans"
+  />
+);
+
 const SocialLinksFields = ({ data, updateData }: any) => (
   <>
     <WebsiteField data={data} updateData={updateData} />
-    <InputField 
-      label="Instagram Profile URL" 
-      badge="optional"
-      value={data.instagramUrl} 
-      onChange={(e: any) => updateData({ instagramUrl: e.target.value })} 
-      placeholder="https://instagram.com/yourbusiness"
-      hint="Used to build follower relationships on premium plans"
-    />
+    <InstagramField data={data} updateData={updateData} />
   </>
 );
 
@@ -356,7 +360,7 @@ const Step1 = ({ data, updateData, mode = 'full' }: any) => {
         placeholder="The Velvet Lounge"
         hint="Appears on customer review page and inside AI-generated reviews"
       />
-      {mode === 'business' && (lookupSuccess || Boolean(data.website)) && (
+      {mode === 'business' && (
         <WebsiteField data={data} updateData={updateData} />
       )}
       {mode === 'full' && (
@@ -1785,7 +1789,7 @@ export default function OnboardingWizard() {
                       <Step2 data={data} updateData={updateData} section="branding" />
                       <SectionHeader>Links & Welcome</SectionHeader>
                       <div className="space-y-6">
-                        <SocialLinksFields data={data} updateData={updateData} />
+                        <InstagramField data={data} updateData={updateData} />
                         <Step5 data={data} updateData={updateData} showNfcField={true} />
                       </div>
                       <SectionHeader>{isServiceBusiness ? "Your courses/services" : "Menu"}</SectionHeader>
