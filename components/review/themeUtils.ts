@@ -30,7 +30,9 @@ export function getBrandContrast(brandColor: string) {
   const lum = getRelativeLuminance(brandColor);
   const contrastWhite = getContrastRatio(lum, 1);
   const contrastBlack = getContrastRatio(lum, 0);
-  const isDarkText = contrastBlack > contrastWhite;
+  // Require at least 3:1 (WCAG large/UI text) contrast for white text so rich reds keep white text,
+  // while bright orange (#F59E0B), sky, and pastels switch to dark text.
+  const isDarkText = contrastWhite < 3.0;
   return {
     textColor: isDarkText ? '#111111' : '#FFFFFF',
     isDarkText,
