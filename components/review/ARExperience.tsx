@@ -11,6 +11,14 @@ interface ARExperienceProps {
   onComplete: () => void;
 }
 
+function normalizeDisplayPhrase(text?: string): string {
+  return (text || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function ARExperience({ businessData, plan, onComplete }: ARExperienceProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [typedMessage, setTypedMessage] = useState('');
@@ -29,6 +37,12 @@ export function ARExperience({ businessData, plan, onComplete }: ARExperiencePro
   }
 
   const isPremium = plan === 'premium' || plan === 'trial';
+  const welcomeText = (businessData?.welcomeMessage || (businessData?.name ? `Welcome to ${businessData.name}` : '')).trim();
+  const isDuplicateWelcome = Boolean(
+    welcomeText &&
+    businessData?.tagline &&
+    normalizeDisplayPhrase(welcomeText) === normalizeDisplayPhrase(businessData.tagline)
+  );
   
   // Get computed hex colors for Canvas APIs and React inline styles
   const themeVars = getThemeVariables(plan, businessData?.primaryColor || businessData?.brandColor);
@@ -36,11 +50,13 @@ export function ARExperience({ businessData, plan, onComplete }: ARExperiencePro
 
   useEffect(() => {
     // Welcome message fade-in / typewriter
-    const welcomeText = businessData?.welcomeMessage || 'Welcome to ' + businessData.name;
     let typeTimer: NodeJS.Timeout;
     let fallbackTimer: NodeJS.Timeout;
 
-    if (isPremium) {
+    if (isDuplicateWelcome) {
+      setTypedMessage('');
+      setShowContent(true);
+    } else if (isPremium) {
       let i = 0;
       typeTimer = setInterval(() => {
         setTypedMessage(welcomeText.slice(0, i + 1));
@@ -99,7 +115,7 @@ export function ARExperience({ businessData, plan, onComplete }: ARExperiencePro
       if (advanceTimer) clearTimeout(advanceTimer);
       window.removeEventListener('pageshow', handlePageShow);
     };
-  }, [businessData.name, businessData.welcomeMessage, isPremium, onComplete]);
+  }, [welcomeText, isDuplicateWelcome, isPremium, onComplete]);
 
   // Canvas Logic for Particles
   useEffect(() => {
@@ -251,22 +267,24 @@ export function ARExperience({ businessData, plan, onComplete }: ARExperiencePro
           )}
         </motion.div>
 
-        <div className="min-h-[3rem] h-auto flex items-center justify-center mb-4">
-          {isPremium ? (
-            <p className="text-[var(--text-secondary)] font-[600] tracking-widest uppercase text-xs leading-relaxed">
-              {typedMessage}
-            </p>
-          ) : (
-            showContent && (
-              <motion.p 
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} 
-                className={`text-[var(--text-secondary)] font-[600] tracking-widest uppercase text-xs leading-relaxed`}
-              >
-                {businessData.welcomeMessage || `Welcome to ${businessData.name}`}
-              </motion.p>
-            )
-          )}
-        </div>
+        {!isDuplicateWelcome && (
+          <div className="min-h-[3rem] h-auto flex items-center justify-center mb-4">
+            {isPremium ? (
+              <p className="text-[var(--text-secondary)] font-[600] tracking-widest uppercase text-xs leading-relaxed">
+                {typedMessage}
+              </p>
+            ) : (
+              showContent && (
+                <motion.p 
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} 
+                  className={`text-[var(--text-secondary)] font-[600] tracking-widest uppercase text-xs leading-relaxed`}
+                >
+                  {welcomeText}
+                </motion.p>
+              )
+            )}
+          </div>
+        )}
 
         <AnimatePresence>
           {showContent && (

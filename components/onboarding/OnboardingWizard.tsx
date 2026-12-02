@@ -1421,7 +1421,6 @@ export default function OnboardingWizard() {
     const trimmedName = (data.name || '').trim();
     const resolvedTagline =
       (data.tagline || '').trim() ||
-      (data.welcomeMsg || '').trim() ||
       (trimmedName ? `Welcome to ${trimmedName}` : '');
     return {
       name: data.name,
