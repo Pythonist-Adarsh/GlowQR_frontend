@@ -276,7 +276,7 @@ export function ARExperience({ businessData, plan, onComplete }: ARExperiencePro
               exit={{ opacity: 0, y: 10 }}
               onClick={onComplete}
               className={`w-full py-4 mt-2 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98]`}
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text, #ffffff)' }}
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
             >
               Share your experience <ArrowRight className="w-4 h-4" />
             </motion.button>
