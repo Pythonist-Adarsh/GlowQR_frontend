@@ -190,7 +190,7 @@ const InfoBox = ({ icon: Icon, title, description, variant = 'info' }: { icon: a
   )
 }
 
-const InputField = ({ label, id, hint, warningHint, badge, optional, ...props }: any) => (
+const InputField = ({ label, id, hint, warningHint, errorHint, inputRef, badge, optional, ...props }: any) => (
   <div className="space-y-1.5">
     <div className="flex items-center justify-between">
       <label htmlFor={id} className="text-[10px] font-black text-[var(--color-text-secondary)] uppercase tracking-widest">
@@ -199,9 +199,15 @@ const InputField = ({ label, id, hint, warningHint, badge, optional, ...props }:
     </div>
     <input 
       id={id}
-      className="w-full bg-[var(--color-bg-secondary)] text-[var(--color-text-primary)] border border-[var(--color-border-default)] rounded-xl px-4 py-3 text-sm focus:border-[var(--color-text-primary)] outline-none transition-all placeholder:text-[var(--color-text-tertiary)]"
+      ref={inputRef}
+      className={`w-full bg-[var(--color-bg-secondary)] text-[var(--color-text-primary)] border rounded-xl px-4 py-3 text-sm outline-none transition-all placeholder:text-[var(--color-text-tertiary)] ${
+        errorHint
+          ? 'border-red-500 focus:border-red-500'
+          : 'border-[var(--color-border-default)] focus:border-[var(--color-text-primary)]'
+      }`}
       {...props} 
     />
+    {errorHint && <p className="text-[11px] font-semibold text-red-600">{errorHint}</p>}
     {warningHint && <p className="text-[10px] font-medium text-amber-600">{warningHint}</p>}
     {hint && <p className="text-[9px] text-[var(--color-text-tertiary)] italic">{hint}</p>}
   </div>
@@ -1096,7 +1102,11 @@ const Step4 = ({ data, updateData, onSkip, hideSectionHeader = false }: any) => 
   )
 }
 
-const Step5 = ({ data, updateData, showNfcField = false }: any) => {
+const NFC_CARD_ID_REGEX = /^[A-Za-z0-9_-]{1,50}$/;
+const NFC_CARD_ID_ERROR =
+  'NFC card ID must be 1–50 characters using only letters, numbers, hyphens (-), or underscores (_).';
+
+const Step5 = ({ data, updateData, showNfcField = false, nfcError = null, onClearNfcError, nfcInputRef }: any) => {
   return (
     <div className="space-y-8 pb-12">
 
@@ -1104,12 +1114,18 @@ const Step5 = ({ data, updateData, showNfcField = false }: any) => {
 
       {showNfcField && (
         <InputField
+          id="nfc-card-id-input"
+          inputRef={nfcInputRef}
           label="NFC card ID"
           badge="optional"
           value={data.nfcCardId || ''}
-          onChange={(e: any) => updateData({ nfcCardId: e.target.value })}
+          onChange={(e: any) => {
+            if (onClearNfcError) onClearNfcError();
+            updateData({ nfcCardId: e.target.value });
+          }}
           placeholder="e.g. NFC-001"
           maxLength={50}
+          errorHint={nfcError}
           hint="Optional — letters, numbers, hyphens (-), or underscores (_), max 50 characters"
         />
       )}
@@ -1243,6 +1259,8 @@ export default function OnboardingWizard() {
   const [loading, setLoading] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [nfcError, setNfcError] = useState<string | null>(null)
+  const nfcInputRef = useRef<HTMLInputElement | null>(null)
   const [isNewUser, setIsNewUser] = useState(false)
   const businessSetupTracked = useRef(false)
   const lastSavedRef = useRef<{
@@ -1402,6 +1420,23 @@ export default function OnboardingWizard() {
         { id: 'qr', name: 'QR Code' }
       ];
 
+  const focusNfcInput = () => {
+    setTimeout(() => {
+      nfcInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nfcInputRef.current?.focus();
+    }, 0);
+  };
+
+  const validateNfcBeforeSubmit = (): boolean => {
+    const trimmedNfc = (data.nfcCardId || '').trim();
+    if (trimmedNfc && !NFC_CARD_ID_REGEX.test(trimmedNfc)) {
+      setNfcError(NFC_CARD_ID_ERROR);
+      focusNfcInput();
+      return false;
+    }
+    return true;
+  };
+
   const handleApiFailure = async (res: Response, stepLabel: string) => {
     if (res.status === 401) {
       localStorage.removeItem('token');
@@ -1413,7 +1448,13 @@ export default function OnboardingWizard() {
     let parsedErr: any = errText;
     try { parsedErr = JSON.parse(errText).detail || errText; } catch(e) {}
     if (typeof parsedErr === 'object' && parsedErr?.message) parsedErr = parsedErr.message;
-    setErrorMsg(typeof parsedErr === 'string' ? parsedErr : JSON.stringify(parsedErr));
+    const messageStr = typeof parsedErr === 'string' ? parsedErr : JSON.stringify(parsedErr);
+    if (res.status === 422 && /nfc[_ ]?card[_ ]?id|nfc card/i.test(`${errText} ${messageStr}`)) {
+      setNfcError(messageStr || NFC_CARD_ID_ERROR);
+      focusNfcInput();
+      return false;
+    }
+    setErrorMsg(messageStr);
     return false;
   };
 
@@ -1421,7 +1462,6 @@ export default function OnboardingWizard() {
     const trimmedName = (data.name || '').trim();
     const resolvedTagline =
       (data.tagline || '').trim() ||
-      (data.welcomeMsg || '').trim() ||
       (trimmedName ? `Welcome to ${trimmedName}` : '');
     return {
       name: data.name,
@@ -1608,8 +1648,13 @@ export default function OnboardingWizard() {
   };
 
   const handleNext = async () => {
-    setLoading(true);
     setErrorMsg(null);
+    setNfcError(null);
+    const shouldValidateNfc = (IS_ONBOARDING_V2 && currentStep === 1) || (!IS_ONBOARDING_V2 && currentStep === 4);
+    if (shouldValidateNfc && !validateNfcBeforeSubmit()) {
+      return;
+    }
+    setLoading(true);
     try {
       const token = localStorage.getItem('token');
       const headers: Record<string, string> = {
@@ -1699,6 +1744,7 @@ export default function OnboardingWizard() {
 
   const handleBack = () => {
     setErrorMsg(null)
+    setNfcError(null)
     if (currentStep > 0) setCurrentStep(s => s - 1)
   }
 
@@ -1825,7 +1871,14 @@ export default function OnboardingWizard() {
                       <SectionHeader>Links & Welcome</SectionHeader>
                       <div className="space-y-6">
                         <InstagramField data={data} updateData={updateData} />
-                        <Step5 data={data} updateData={updateData} showNfcField={true} />
+                        <Step5
+                          data={data}
+                          updateData={updateData}
+                          showNfcField={true}
+                          nfcError={nfcError}
+                          onClearNfcError={() => setNfcError(null)}
+                          nfcInputRef={nfcInputRef}
+                        />
                       </div>
                       <SectionHeader>{isServiceBusiness ? "Your courses/services" : "Menu"}</SectionHeader>
                       <Step4 data={data} updateData={updateData} onSkip={handleNext} hideSectionHeader={true} />
@@ -1839,7 +1892,15 @@ export default function OnboardingWizard() {
                   {currentStep === 1 && <Step2 data={data} updateData={updateData} />}
                   {currentStep === 2 && <Step3 data={data} updateData={updateData} />}
                   {currentStep === 3 && <Step4 data={data} updateData={updateData} onSkip={handleNext} />}
-                  {currentStep === 4 && <Step5 data={data} updateData={updateData} />}
+                  {currentStep === 4 && (
+                    <Step5
+                      data={data}
+                      updateData={updateData}
+                      nfcError={nfcError}
+                      onClearNfcError={() => setNfcError(null)}
+                      nfcInputRef={nfcInputRef}
+                    />
+                  )}
                   {currentStep === 5 && <Step6 data={data} onPreview={() => setShowPreview(true)} />}
                 </>
               )}
