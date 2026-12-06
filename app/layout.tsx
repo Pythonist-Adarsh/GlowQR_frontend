@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import './globals.css'
 import { WhatsAppButton } from '@/components/WhatsAppButton'
-import { GoogleAnalytics } from '@next/third-parties/google'
+import { GAScript } from '@/components/analytics/GAScript'
 import { UTMTracker } from '@/components/analytics/UTMTracker'
 export const metadata: Metadata = {
   title: 'GlowQR — AI Google Review Generator for Indian Local Businesses',
@@ -37,8 +37,8 @@ export default function RootLayout({
         <UTMTracker />
         {children}
         <WhatsAppButton />
+        {gaId && <GAScript gaId={gaId} />}
       </body>
-      {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   )
 }
