@@ -58,10 +58,21 @@ export function isInternalTraffic(): boolean {
     return true;
   }
 
+  // Explicit internal opt-out flag set via ?internal=1
+  try {
+    if (localStorage.getItem('glowqr_internal') === '1') {
+      return true;
+    }
+  } catch {
+    // Ignore localStorage access errors
+  }
+
   return false;
 }
 
-export function trackEvent(eventName: string, params?: Record<string, any>) {
+export function trackEvent(eventName: string, params?: Record<string, unknown>) {
+  if (typeof window === 'undefined') return;
+
   if (isInternalTraffic()) {
     if (process.env.NODE_ENV === 'development') {
       console.log(`[GA4 suppressed – internal] ${eventName}`, params);
