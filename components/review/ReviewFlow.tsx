@@ -10,7 +10,7 @@ import {
 import { API_BASE_URL } from '@/lib/api-config';
 import { getDefaultServiceChips, isNonFoodCategory } from '@/lib/categoryServices';
 import { getThemeVariables } from './themeUtils';
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent, getBusinessSlug } from '@/lib/analytics';
 
 const STEPS = {
   WELCOME: 1, // "Share Your Review"
@@ -287,7 +287,9 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
       if (res.ok) {
         const json = await res.json();
         setGeneratedReviews((json.variants && json.variants.length > 0) ? json.variants : [`Absolutely loved visiting ${business.name}! Highly recommend!`]);
-        trackEvent('review_generated', { business_id: data.qr_slug || window.location.pathname.split('/').pop() || '' });
+        if (!isPreview) {
+          trackEvent('review_generated', { business_id: getBusinessSlug(data.qr_slug) });
+        }
       } else {
         setGeneratedReviews([`Absolutely loved visiting ${business.name}! Highly recommend!`]);
       }
@@ -328,7 +330,9 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
   // Bug 5: copy, show toast for 1200 ms, then redirect
   const handlePostReview = async () => {
     if (isRedirecting) return;
-    trackEvent('redirect_to_google', { business_id: data.qr_slug || window.location.pathname.split('/').pop() || '' });
+    if (!isPreview) {
+      trackEvent('redirect_to_google', { business_id: getBusinessSlug(data.qr_slug) });
+    }
     const reviewText = generatedReviews[activeReviewIndex] || '';
 
     // Step 1: attempt clipboard copy

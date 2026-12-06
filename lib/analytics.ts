@@ -70,6 +70,12 @@ export function isInternalTraffic(): boolean {
   return false;
 }
 
+export function getBusinessSlug(explicitSlug?: string): string {
+  if (explicitSlug && explicitSlug.trim()) return explicitSlug.trim();
+  if (typeof window === 'undefined') return '';
+  return window.location.pathname.split('/').filter(Boolean).pop() || '';
+}
+
 export function trackEvent(eventName: string, params?: Record<string, unknown>) {
   if (typeof window === 'undefined') return;
 
