@@ -1,8 +1,7 @@
 import { Metadata } from 'next';
-import Head from 'next/head';
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 // Ensure this page is server-side rendered
@@ -22,20 +21,31 @@ async function getBusinessData(slug: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await getBusinessData(params.slug);
-  
+  const { slug } = await params;
+  const data = await getBusinessData(slug);
+
   if (!data) {
-    return { title: 'Business Not Found | GlowQR' };
+    return {
+      title: 'Business Not Found | GlowQR',
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
   }
-  
+
   return {
     title: `${data.business.name} - FAQs & Reviews | GlowQR`,
     description: `Real customer reviews, FAQs, and facts about ${data.business.name} in ${data.business.city}.`,
+    alternates: {
+      canonical: `https://www.glowqr.com/business/${slug}`,
+    },
   };
 }
 
 export default async function BusinessProfilePage({ params }: Props) {
-  const data = await getBusinessData(params.slug);
+  const { slug } = await params;
+  const data = await getBusinessData(slug);
   
   if (!data) {
     return (
@@ -87,18 +97,16 @@ export default async function BusinessProfilePage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
-      <Head>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+      />
+      {faq_json && faq_json.length > 0 && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
         />
-        {faq_json && faq_json.length > 0 && (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-          />
-        )}
-      </Head>
+      )}
 
       <main className="max-w-4xl mx-auto px-4 py-12">
         {/* Header Section */}

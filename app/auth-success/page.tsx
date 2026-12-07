@@ -33,8 +33,8 @@ function AuthSuccessHandler() {
         router.push('/onboarding/tutorial');
       }
     } else {
-      // No token — something went wrong, go back to sign-in
-      router.push('/sign-in?error=oauth_failed');
+      // No token — something went wrong, go back to login
+      router.push('/login?error=oauth_failed');
     }
   }, [router, searchParams]);
 

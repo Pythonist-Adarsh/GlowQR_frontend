@@ -4,7 +4,7 @@ import { ARExperience } from './ARExperience';
 import { ClientReviewFlow } from './ClientReviewFlow';
 import { getThemeVariables } from './themeUtils';
 import { API_BASE_URL } from '@/lib/api-config';
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent, getBusinessSlug } from '@/lib/analytics';
 
 export function ReviewPageOrchestrator({ initialData, isEmbedded = false }: { initialData: any, isEmbedded?: boolean }) {
   const [showAR, setShowAR] = useState(true);
@@ -13,7 +13,7 @@ export function ReviewPageOrchestrator({ initialData, isEmbedded = false }: { in
   useEffect(() => {
     if (!isEmbedded && !scanTracked.current) {
       scanTracked.current = true;
-      const slug = typeof window !== 'undefined' ? window.location.pathname.split('/').pop() : '';
+      const slug = getBusinessSlug(initialData?.qr_slug);
       if (slug) {
         trackEvent('qr_scanned', { 
           business_id: slug, 

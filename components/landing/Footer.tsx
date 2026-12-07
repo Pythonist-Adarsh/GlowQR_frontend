@@ -11,7 +11,7 @@ const cols = [
       { label: 'Health Checker', href: '/health-checker' },
       { label: 'Pricing', href: '/pricing' },
       { label: 'Dashboard', href: '#dashboard-preview' },
-      { label: 'Sign in', href: '/sign-in' },
+      { label: 'Sign in', href: '/login' },
     ],
   },
   {
