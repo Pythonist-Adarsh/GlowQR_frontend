@@ -20,10 +20,10 @@ function PaymentSuccessContent() {
 
     const checkStatus = async () => {
       try {
-        const token = localStorage.getItem('glowqr_token');
+        const token = localStorage.getItem('token');
         const res = await fetch(`${API_BASE_URL}/api/renewal/order/${orderId}`, {
           headers: {
-            'Authorization': `Bearer ${token}`
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
           }
         });
         
