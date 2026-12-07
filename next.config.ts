@@ -7,6 +7,15 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  async redirects() {
+    return [
+      {
+        source: '/sign-in',
+        destination: '/login',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

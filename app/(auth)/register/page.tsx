@@ -6,6 +6,10 @@ import { LandingNavbar } from '@/components/landing/LandingNavbar'
 export const metadata: Metadata = {
   title: 'Sign up — GlowQR',
   description: 'Create your account to start managing your QR menus.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 }
 
 export default function SignUpPage() {

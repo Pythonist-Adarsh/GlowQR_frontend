@@ -7,7 +7,7 @@ export function middleware(request: NextRequest) {
   // Auto-redirect any old physical QR codes scanning the vercel domain in production
   if (process.env.VERCEL_ENV === 'production' && host.includes('vercel.app')) {
     const url = request.nextUrl.clone();
-    url.host = 'glowqr.com';
+    url.host = 'www.glowqr.com';
     url.port = '';
     url.protocol = 'https:';
     // 301 Permanent Redirect

@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Clock } from "lucide-react";
 import { ReviewPageOrchestrator } from "@/components/review/ReviewPageOrchestrator";
 import { API_BASE_URL } from "@/lib/api-config";
 import { EventTracker } from "@/components/analytics/EventTracker";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 // This is a mock function to fetch business data
 // In a real application, this would fetch from a database or external API
