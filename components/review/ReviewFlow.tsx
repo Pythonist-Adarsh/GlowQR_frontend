@@ -190,7 +190,11 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
 
   const [ratings, setRatings] = useState({ overall: 0, food: 0, service: 0, atmosphere: 0 });
 
+  const MAX_REFRESHES = 3;
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshCount, setRefreshCount] = useState(0);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -199,6 +203,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
   const [showEmpathy, setShowEmpathy] = useState(false);
   // Bug 4: refs for auto-grow textareas
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
+  const shownReviewsRef = useRef<string[]>([]);
 
   const nextStep = () => setStep(s => Math.min(s + 1, STEPS.COPIED));
   const prevStep = () => setStep(s => Math.max(s - 1, STEPS.ENJOY));
@@ -236,8 +241,20 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
     }
   };
 
-  const generateReviewRequest = async () => {
-    setIsGenerating(true);
+  const generateReviewRequest = async (isRefresh = false) => {
+    if (isRefresh && (isRefreshing || isGenerating || refreshCount >= MAX_REFRESHES || isPreview)) {
+      return;
+    }
+
+    setRefreshError(null);
+    if (isRefresh) {
+      setIsRefreshing(true);
+    } else {
+      setIsGenerating(true);
+      shownReviewsRef.current = [];
+    }
+
+    const sessionId = typeof window !== 'undefined' ? sessionStorage.getItem('glowqr_scan_session') : null;
     
     const categoryMap: Record<string, string> = {
       'restaurant': 'Restaurant', 'cafe': 'Cafe / Coffee Shop', 'fastfood': 'Fast Food / QSR',
@@ -259,6 +276,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           qr_slug: data.qr_slug || window.location.pathname.split('/').pop() || '',
+          ...(sessionId ? { session_id: sessionId } : {}),
           business_name: business.name,
           category: displayCategory,
           ...(customLabel ? { category_label: customLabel } : {}),
@@ -275,10 +293,12 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
           meal_type: mealType,
           price_range: spendRange,
           language: data.review_language || 'english',
-          variant_count: data.ai_variant_count || (business.plan === 'free' ? 1 : (business.plan === 'basic' ? 3 : 5)),
+          variant_count: 3,
           plan: business.plan,
           seating_type: seatingType,
           wait_time: waitTime,
+          is_refresh: isRefresh,
+          ...(isRefresh ? { previous_reviews: shownReviewsRef.current } : {}),
           // Bug 1: send city only when non-empty
           ...(cityPart ? { city: cityPart } : {})
         })
@@ -286,16 +306,45 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
 
       if (res.ok) {
         const json = await res.json();
-        setGeneratedReviews((json.variants && json.variants.length > 0) ? json.variants : [`Absolutely loved visiting ${business.name}! Highly recommend!`]);
-        if (!isPreview) {
+        const nextVariants = (json.variants && json.variants.length > 0)
+          ? json.variants
+          : [`Absolutely loved visiting ${business.name}! Highly recommend!`];
+        setGeneratedReviews(nextVariants);
+        shownReviewsRef.current = [...shownReviewsRef.current, ...nextVariants];
+        if (typeof json.refreshes_used === 'number') {
+          setRefreshCount(json.refreshes_used);
+        } else if (isRefresh) {
+          setRefreshCount(c => Math.min(MAX_REFRESHES, c + 1));
+        }
+        if (!isRefresh && !isPreview) {
           trackEvent('review_generated', { business_id: getBusinessSlug(data.qr_slug) });
         }
+      } else if (isRefresh) {
+        let errDetail = 'Could not refresh suggestions right now.';
+        try {
+          const errJson = await res.json();
+          if (errJson?.detail) errDetail = errJson.detail;
+        } catch { /* ignore */ }
+        if (res.status === 429) {
+          setRefreshCount(MAX_REFRESHES);
+        }
+        setRefreshError(errDetail);
       } else {
         setGeneratedReviews([`Absolutely loved visiting ${business.name}! Highly recommend!`]);
       }
     } catch (e) {
-      setGeneratedReviews([`Absolutely loved visiting ${business.name}! Highly recommend!`]);
+      if (isRefresh) {
+        setRefreshError('Could not refresh suggestions right now.');
+      } else {
+        setGeneratedReviews([`Absolutely loved visiting ${business.name}! Highly recommend!`]);
+      }
     } finally {
+      if (isRefresh) {
+        setIsRefreshing(false);
+        setActiveReviewIndex(0);
+        return;
+      }
+
       setIsGenerating(false);
       setActiveReviewIndex(0);
       if (isSimplifiedFlow) {
@@ -716,7 +765,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                 </div>
               )}
 
-              <div className="space-y-4 mb-6">
+              <div className="space-y-4 mb-4">
                 {generatedReviews.map((review, idx) => (
                   <div 
                     key={idx} 
@@ -760,6 +809,23 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                     />
                   </div>
                 ))}
+              </div>
+
+              <div className="mb-6 flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => generateReviewRequest(true)}
+                  disabled={isRefreshing || isGenerating || refreshCount >= MAX_REFRESHES || isPreview || isRedirecting}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] text-[13px] font-[600] text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  {isRefreshing
+                    ? 'Refreshing suggestions...'
+                    : `Refresh suggestions (${Math.max(0, MAX_REFRESHES - refreshCount)} left)`}
+                </button>
+                {refreshError && (
+                  <p className="text-[12px] text-red-600 text-center">{refreshError}</p>
+                )}
               </div>
             </div>
 
