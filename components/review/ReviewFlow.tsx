@@ -195,6 +195,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshCount, setRefreshCount] = useState(0);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [generateError, setGenerateError] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -247,6 +248,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
     }
 
     setRefreshError(null);
+    setGenerateError(null);
     if (isRefresh) {
       setIsRefreshing(true);
     } else {
@@ -255,6 +257,10 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
     }
 
     const sessionId = typeof window !== 'undefined' ? sessionStorage.getItem('glowqr_scan_session') : null;
+    const GENERATE_ERROR_MSG = "Couldn't generate suggestions right now. Please try again.";
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    let succeeded = false;
     
     const categoryMap: Record<string, string> = {
       'restaurant': 'Restaurant', 'cafe': 'Cafe / Coffee Shop', 'fastfood': 'Fast Food / QSR',
@@ -274,6 +280,7 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
       const res = await fetch(`${API_BASE_URL}/api/scan/generate-review`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           qr_slug: data.qr_slug || window.location.pathname.split('/').pop() || '',
           ...(sessionId ? { session_id: sessionId } : {}),
@@ -307,41 +314,49 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
 
       if (res.ok) {
         const json = await res.json();
-        const nextVariants = (json.variants && json.variants.length > 0)
-          ? json.variants
-          : [`Absolutely loved visiting ${business.name}! Highly recommend!`];
-        setGeneratedReviews(nextVariants);
-        shownReviewsRef.current = [...shownReviewsRef.current, ...nextVariants];
-        if (typeof json.refreshes_remaining === 'number') {
-          setRefreshCount(Math.max(0, MAX_REFRESHES - json.refreshes_remaining));
-        } else if (typeof json.refreshes_used === 'number') {
-          setRefreshCount(json.refreshes_used);
+        const nextVariants = Array.isArray(json.variants)
+          ? json.variants.filter((v: unknown): v is string => typeof v === 'string' && v.trim().length > 0)
+          : [];
+        if (nextVariants.length > 0) {
+          setGeneratedReviews(nextVariants);
+          shownReviewsRef.current = [...shownReviewsRef.current, ...nextVariants];
+          if (typeof json.refreshes_remaining === 'number') {
+            setRefreshCount(Math.max(0, MAX_REFRESHES - json.refreshes_remaining));
+          } else if (typeof json.refreshes_used === 'number') {
+            setRefreshCount(json.refreshes_used);
+          } else if (isRefresh) {
+            setRefreshCount(c => Math.min(MAX_REFRESHES, c + 1));
+          }
+          if (!isRefresh && !isPreview) {
+            trackEvent('review_generated', { business_id: getBusinessSlug(data.qr_slug) });
+          }
+          succeeded = true;
         } else if (isRefresh) {
-          setRefreshCount(c => Math.min(MAX_REFRESHES, c + 1));
-        }
-        if (!isRefresh && !isPreview) {
-          trackEvent('review_generated', { business_id: getBusinessSlug(data.qr_slug) });
+          setRefreshError(GENERATE_ERROR_MSG);
+        } else {
+          setGenerateError(GENERATE_ERROR_MSG);
         }
       } else if (isRefresh) {
-        let errDetail = 'Could not refresh suggestions right now.';
+        let errDetail = GENERATE_ERROR_MSG;
         try {
           const errJson = await res.json();
-          if (errJson?.detail) errDetail = errJson.detail;
+          if (res.status === 429 && errJson?.detail) errDetail = errJson.detail;
         } catch { /* ignore */ }
         if (res.status === 429) {
           setRefreshCount(MAX_REFRESHES);
         }
         setRefreshError(errDetail);
       } else {
-        setGeneratedReviews([`Absolutely loved visiting ${business.name}! Highly recommend!`]);
+        setGenerateError(GENERATE_ERROR_MSG);
       }
-    } catch (e) {
+    } catch {
       if (isRefresh) {
-        setRefreshError('Could not refresh suggestions right now.');
+        setRefreshError(GENERATE_ERROR_MSG);
       } else {
-        setGeneratedReviews([`Absolutely loved visiting ${business.name}! Highly recommend!`]);
+        setGenerateError(GENERATE_ERROR_MSG);
       }
     } finally {
+      clearTimeout(timeoutId);
       if (isRefresh) {
         setIsRefreshing(false);
         setActiveReviewIndex(0);
@@ -349,6 +364,10 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
       }
 
       setIsGenerating(false);
+      if (!succeeded) {
+        return;
+      }
+
       setActiveReviewIndex(0);
       if (isSimplifiedFlow) {
         setStep(STEPS.READY);
@@ -600,14 +619,19 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
 
             <div className={`p-6 pt-4 shrink-0 border-t border-[var(--border-default)] bg-[var(--bg-primary)] z-20`}>
               {isSimplifiedFlow ? (
-                <button 
-                  onClick={handleGenerateReview}
-                  disabled={ratings.overall === 0 || isGenerating || showEmpathy}
-                  className="w-full py-4 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
-                >
-                  {isGenerating || showEmpathy ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating Review...</> : <><Sparkles className="w-4 h-4" /> Continue</>}
-                </button>
+                <>
+                  {generateError && (
+                    <p className="text-[12px] text-red-600 text-center mb-2">{generateError}</p>
+                  )}
+                  <button 
+                    onClick={handleGenerateReview}
+                    disabled={ratings.overall === 0 || isGenerating || showEmpathy}
+                    className="w-full py-4 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+                  >
+                    {isGenerating || showEmpathy ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating Review...</> : <><Sparkles className="w-4 h-4" /> Continue</>}
+                  </button>
+                </>
               ) : (
                 <button 
                   onClick={nextStep}
@@ -707,14 +731,19 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
             ) : null /* Bug 6: non-food → no sub-rating rows; overall star rating above is sufficient */}
 
             {!showEmpathy && (
-              <button 
-                onClick={handleGenerateReview}
-                disabled={ratings.overall === 0 || isGenerating}
-                className="w-full py-4 mt-6 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
-              >
-                {isGenerating ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating AI Review...</> : <><Sparkles className="w-4 h-4" /> Generate my review</>}
-              </button>
+              <>
+                {generateError && (
+                  <p className="text-[12px] text-red-600 text-center mt-4">{generateError}</p>
+                )}
+                <button 
+                  onClick={handleGenerateReview}
+                  disabled={ratings.overall === 0 || isGenerating}
+                  className="w-full py-4 mt-6 rounded-full font-[600] text-[15px] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+                >
+                  {isGenerating ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating AI Review...</> : <><Sparkles className="w-4 h-4" /> Generate my review</>}
+                </button>
+              </>
             )}
           </motion.div>
         )}
