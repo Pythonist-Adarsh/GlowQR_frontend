@@ -5,7 +5,7 @@ Customers can edit the suggestions and post in their own words.
 GlowQR follows Google's policies: no review gating, filtering, or blocking of negative reviews.
 
 # Pricing
-- Free Trial: 3-day free trial, 5 review suggestions per scan, free to start
+- Free Trial: 3-day free trial, 3 review suggestions per scan, free to start
 - Premium: Rs 399/month
 
 # Important Links

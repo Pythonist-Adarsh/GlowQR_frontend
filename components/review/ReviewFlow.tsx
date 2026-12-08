@@ -299,8 +299,9 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
           wait_time: waitTime,
           is_refresh: isRefresh,
           ...(isRefresh ? { previous_reviews: shownReviewsRef.current } : {}),
-          // Bug 1: send city only when non-empty
-          ...(cityPart ? { city: cityPart } : {})
+          // Bug 1: send city and area only when non-empty
+          ...(cityPart ? { city: cityPart } : {}),
+          ...(areaPart ? { area_locality: areaPart } : {})
         })
       });
 
@@ -311,7 +312,9 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
           : [`Absolutely loved visiting ${business.name}! Highly recommend!`];
         setGeneratedReviews(nextVariants);
         shownReviewsRef.current = [...shownReviewsRef.current, ...nextVariants];
-        if (typeof json.refreshes_used === 'number') {
+        if (typeof json.refreshes_remaining === 'number') {
+          setRefreshCount(Math.max(0, MAX_REFRESHES - json.refreshes_remaining));
+        } else if (typeof json.refreshes_used === 'number') {
           setRefreshCount(json.refreshes_used);
         } else if (isRefresh) {
           setRefreshCount(c => Math.min(MAX_REFRESHES, c + 1));
@@ -819,10 +822,11 @@ export default function ReviewFlow({ initialData, isPreview = false }: { initial
                   className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] text-[13px] font-[600] text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                  {isRefreshing
-                    ? 'Refreshing suggestions...'
-                    : `Refresh suggestions (${Math.max(0, MAX_REFRESHES - refreshCount)} left)`}
+                  {isRefreshing ? 'Refreshing...' : 'Refresh suggestions'}
                 </button>
+                <span className="text-[11px] font-[500] text-[var(--text-muted)]">
+                  {Math.max(0, MAX_REFRESHES - refreshCount)} refreshes left
+                </span>
                 {refreshError && (
                   <p className="text-[12px] text-red-600 text-center">{refreshError}</p>
                 )}
