@@ -1374,7 +1374,7 @@ export default function OnboardingWizard() {
               dietary: parsed.dietary_options ?? prev.dietary,
               theme: parsed.animation_style === 'particle_burst' ? 'classic' : parsed.animation_style === 'minimal_fade' ? 'premium' : 'free',
               primaryColor: parsed.primary_color ?? prev.primaryColor,
-              variants: parsed.ai_variant_count ? `${parsed.ai_variant_count} variants` : prev.variants,
+              variants: parsed.ai_variant_count ? `${Math.min(Number(parsed.ai_variant_count) || 3, 3)} variants` : prev.variants,
               language: parsed.review_language ? parsed.review_language.charAt(0).toUpperCase() + parsed.review_language.slice(1) : prev.language,
               welcomeMsg: parsed.welcome_message ?? prev.welcomeMsg,
               nfcCardId: parsed.nfc_card_id ?? prev.nfcCardId,
@@ -1532,7 +1532,7 @@ export default function OnboardingWizard() {
     theme: data.theme || (data.plan === 'basic' ? 'classic' : 'premium'),
     language: data.language || 'English',
     primaryColor: data.primaryColor || '#6C63FF',
-    variants: data.variants || (data.plan === 'basic' ? '3 variants' : '5 variants'),
+    variants: '3 variants',
     welcomeMsg: data.welcomeMsg || '',
     nfcCardId: IS_ONBOARDING_V2 ? (data.nfcCardId || '') : undefined,
     logo: data.logo || null,
@@ -1592,7 +1592,7 @@ export default function OnboardingWizard() {
       formData.append('theme', data.theme || (data.plan === 'basic' ? 'classic' : 'premium'));
       formData.append('language', data.language || 'English');
       formData.append('primary_color', data.primaryColor || '#6C63FF');
-      formData.append('variants', data.variants || (data.plan === 'basic' ? '3 variants' : '5 variants'));
+      formData.append('variants', '3 variants');
       formData.append('welcome_msg', data.welcomeMsg || '');
       if (IS_ONBOARDING_V2) {
         formData.append('nfc_card_id', (data.nfcCardId || '').trim());
