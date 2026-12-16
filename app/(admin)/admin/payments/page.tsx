@@ -25,6 +25,8 @@ export default function PaymentsPage() {
   const [orders, setOrders] = useState<PaymentOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'utr_submitted' | 'all'>('utr_submitted');
+  const [selectedOrder, setSelectedOrder] = useState<PaymentOrder | null>(null);
+  const [verifyPlanId, setVerifyPlanId] = useState<'1-year' | '2-year'>('1-year');
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -45,14 +47,16 @@ export default function PaymentsPage() {
     fetchOrders();
   }, [statusFilter]);
 
-  const handleVerify = async (orderId: string) => {
-    if (!confirm('Verify this payment and activate the plan?')) return;
+  const handleVerify = async (orderId: string, planId: '1-year' | '2-year') => {
     try {
       const res = await fetch(`/api/admin-proxy/payment-orders/${orderId}/verify`, {
-        method: 'POST'
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan_id: planId })
       });
       if (!res.ok) throw new Error('Verification failed');
       toast.success('Payment verified and plan activated');
+      setSelectedOrder(null);
       fetchOrders();
     } catch (err) {
       toast.error('Verification failed');
@@ -157,7 +161,10 @@ export default function PaymentsPage() {
                     {order.status === 'utr_submitted' && (
                       <div className="flex gap-2">
                         <button 
-                          onClick={() => handleVerify(order.id)}
+                          onClick={() => {
+                            setSelectedOrder(order);
+                            setVerifyPlanId(order.amount >= 3000 || order.plan_name.toLowerCase().includes('2-year') ? '2-year' : '1-year');
+                          }}
                           className="flex items-center gap-1 bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-700 transition text-xs font-semibold"
                         >
                           <CheckCircle className="w-3.5 h-3.5" /> Verify
@@ -180,6 +187,34 @@ export default function PaymentsPage() {
           </tbody>
         </table>
       </div>
+
+      {selectedOrder && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+            <h2 className="text-xl font-bold text-slate-900 mb-4">Verify Payment & Activate</h2>
+            <div className="bg-slate-50 p-4 rounded-xl mb-4 space-y-2 text-sm text-slate-700">
+              <div className="flex justify-between"><span>Business:</span> <span className="font-bold">{selectedOrder.business_name}</span></div>
+              <div className="flex justify-between"><span>Reported Amount:</span> <span className="font-bold">₹{selectedOrder.amount}</span></div>
+              <div className="flex justify-between"><span>UTR:</span> <span className="font-mono bg-slate-200 px-1 rounded">{selectedOrder.utr_reference || 'N/A'}</span></div>
+            </div>
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-slate-700 mb-2">Select Plan to Activate</label>
+              <select
+                value={verifyPlanId}
+                onChange={(e) => setVerifyPlanId(e.target.value as '1-year' | '2-year')}
+                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-slate-900"
+              >
+                <option value="1-year">Premium – 1 Year (₹2,000 · 365 days)</option>
+                <option value="2-year">Premium – 2 Years (₹3,000 · 730 days)</option>
+              </select>
+            </div>
+            <div className="flex gap-3 justify-end">
+              <button onClick={() => setSelectedOrder(null)} className="px-4 py-2 font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
+              <button onClick={() => handleVerify(selectedOrder.id, verifyPlanId)} className="px-4 py-2 font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition">Confirm & Activate</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

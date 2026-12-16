@@ -3,7 +3,7 @@ import { toast } from 'react-hot-toast';
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api-config';
 import { load } from '@cashfreepayments/cashfree-js';
 
@@ -13,22 +13,32 @@ interface RenewalModalProps {
   currentPlan?: 'basic' | 'premium' | 'trial' | 'expired' | string;
 }
 
-export function RenewalModal({ isOpen, onClose, currentPlan = 'premium' }: RenewalModalProps) {
-  const [selectedPlan, setSelectedPlan] = useState('premium');
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'quarterly' | 'yearly'>('monthly');
+const PLAN_OPTIONS = [
+  {
+    id: '1-year' as const,
+    title: 'Premium – 1 Year',
+    priceLabel: '₹2,000',
+    subtitle: '365 days · One-time · NFC + QR card included',
+  },
+  {
+    id: '2-year' as const,
+    title: 'Premium – 2 Years',
+    badge: 'Most Popular · Save ₹1,000',
+    priceLabel: '₹3,000',
+    subtitle: '730 days · Just ₹1,500/year · NFC + QR card (2 years)',
+  },
+];
+
+export function RenewalModal({ isOpen, onClose }: RenewalModalProps) {
+  const [selectedPlanId, setSelectedPlanId] = useState<'1-year' | '2-year'>('2-year');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
-      setSelectedPlan('premium');
-      setBillingCycle('monthly');
+      setSelectedPlanId('2-year');
       setLoading(false);
     }
   }, [isOpen]);
-
-  let price = 399;
-  if (billingCycle === 'quarterly') price = 999;
-  if (billingCycle === 'yearly') price = 3999;
 
   const handlePayment = async () => {
     setLoading(true);
@@ -41,9 +51,8 @@ export function RenewalModal({ isOpen, onClose, currentPlan = 'premium' }: Renew
           ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {})
         },
         body: JSON.stringify({
-          plan: selectedPlan,
-          amount_paid: price,
-          billing_cycle: billingCycle,
+          plan_id: selectedPlanId,
+          request_type: 'renewal',
         })
       });
       
@@ -87,51 +96,37 @@ export function RenewalModal({ isOpen, onClose, currentPlan = 'premium' }: Renew
             </button>
 
             <div className="p-8">
-              <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-slate-900">Renew Your Plan</h2>
-                
-                <div className="flex flex-col gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                  <div className="grid grid-cols-3 gap-1">
-                    <button
-                      onClick={() => setBillingCycle('monthly')}
-                      disabled={loading}
-                      className={`py-1 text-sm font-semibold rounded-lg transition-colors ${billingCycle === 'monthly' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`}
-                    >
-                      Monthly
-                    </button>
-                    <button
-                      onClick={() => setBillingCycle('quarterly')}
-                      disabled={loading}
-                      className={`py-1 text-sm font-semibold rounded-lg transition-colors ${billingCycle === 'quarterly' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`}
-                    >
-                      Quarterly
-                    </button>
-                    <button
-                      onClick={() => setBillingCycle('yearly')}
-                      disabled={loading}
-                      className={`py-1 text-sm font-semibold rounded-lg transition-colors ${billingCycle === 'yearly' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`}
-                    >
-                      Yearly
-                    </button>
-                  </div>
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-2xl font-bold text-slate-900">Renew Your Plan</h2>
+                  <p className="text-sm text-slate-500 mt-1">One-time payment. Days are added to your current expiry.</p>
                 </div>
 
-                <div className="space-y-3 mt-4">
-                  <div 
-                    className="p-4 rounded-xl border-2 border-slate-900 bg-slate-50 transition-all"
-                  >
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <span className="font-bold capitalize text-slate-900 block">Premium Plan</span>
-                        {billingCycle === 'quarterly' && <span className="text-xs text-green-600 font-medium">3 Months • ~₹333/mo</span>}
-                        {billingCycle === 'yearly' && <span className="text-xs text-green-600 font-medium">12 Months • ~₹333/mo</span>}
+                <div className="space-y-3">
+                  {PLAN_OPTIONS.map((opt) => (
+                    <div
+                      key={opt.id}
+                      onClick={() => !loading && setSelectedPlanId(opt.id)}
+                      className={`p-4 rounded-xl border-2 cursor-pointer transition-all relative ${
+                        selectedPlanId === opt.id
+                          ? 'border-slate-900 bg-slate-50'
+                          : 'border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      {opt.badge && (
+                        <span className="inline-block mb-1.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                          {opt.badge}
+                        </span>
+                      )}
+                      <div className="flex justify-between items-center gap-3">
+                        <div>
+                          <span className="font-bold text-slate-900 block">{opt.title}</span>
+                          <span className="text-xs text-slate-600">{opt.subtitle}</span>
+                        </div>
+                        <span className="font-bold text-lg text-slate-900 shrink-0">{opt.priceLabel}</span>
                       </div>
-                      <span className="font-bold text-slate-900 flex items-center gap-2">
-                        {billingCycle === 'quarterly' && <span className="text-slate-400 line-through text-sm">₹1,099</span>}
-                        {billingCycle === 'yearly' ? '₹3,999/yr' : billingCycle === 'quarterly' ? '₹999/qtr' : '₹399/mo'}
-                      </span>
                     </div>
-                  </div>
+                  ))}
                 </div>
 
                 <button 
@@ -141,7 +136,7 @@ export function RenewalModal({ isOpen, onClose, currentPlan = 'premium' }: Renew
                 >
                   {loading ? 'Processing...' : 'Pay Securely →'}
                 </button>
-                <p className="text-center text-xs text-slate-400 font-medium">Secured by Cashfree Payments</p>
+                <p className="text-center text-xs text-slate-400 font-medium">Secured by Cashfree Payments · No auto-renewal</p>
               </div>
             </div>
           </motion.div>

@@ -13,6 +13,7 @@ export default function RequestsPage() {
   const [selectedReq, setSelectedReq] = useState<any>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [customReason, setCustomReason] = useState('');
+  const [approvePlanId, setApprovePlanId] = useState<'1-year' | '2-year'>('1-year');
   const [modalType, setModalType] = useState<'approve' | 'reject' | null>(null);
 
   const fetchRequests = async () => {
@@ -41,7 +42,7 @@ export default function RequestsPage() {
       const res = await fetch(`/api/admin-proxy/upgrade/${id}/${action}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(action === 'reject' ? { reason } : {})
+        body: JSON.stringify(action === 'reject' ? { reason } : { plan_id: approvePlanId })
       });
       
       if (res.ok) {
@@ -148,7 +149,7 @@ export default function RequestsPage() {
                     <td className="p-4">
                       {req.status === 'pending' && (
                         <div className="flex gap-2">
-                          <button onClick={() => { setSelectedReq(req); setModalType('approve'); }} className="p-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg transition" title="Approve">
+                          <button onClick={() => { setSelectedReq(req); setApprovePlanId(req.billing_cycle === '2-year' ? '2-year' : '1-year'); setModalType('approve'); }} className="p-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg transition" title="Approve">
                             <CheckCircle className="w-5 h-5" />
                           </button>
                           <button onClick={() => { setSelectedReq(req); setModalType('reject'); setRejectReason('UTR not found'); }} className="p-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg transition" title="Reject">
@@ -169,13 +170,24 @@ export default function RequestsPage() {
         <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
             <h2 className="text-xl font-bold text-slate-900 mb-4">Approve Request</h2>
-            <div className="bg-slate-50 p-4 rounded-xl mb-6 space-y-2 text-sm text-slate-700">
+            <div className="bg-slate-50 p-4 rounded-xl mb-4 space-y-2 text-sm text-slate-700">
               <div className="flex justify-between"><span>Business:</span> <span className="font-bold">{selectedReq.business_name}</span></div>
               <div className="flex justify-between"><span>Plan:</span> <span className="font-bold capitalize">{selectedReq.plan_requested}</span></div>
-              <div className="flex justify-between"><span>Amount:</span> <span className="font-bold">₹{selectedReq.amount_paid}</span></div>
+              <div className="flex justify-between"><span>Amount:</span> <span className="font-bold">₹{Math.round((selectedReq.amount_paid || 0) / 100)}</span></div>
               <div className="flex justify-between"><span>UTR:</span> <span className="font-mono bg-slate-200 px-1 rounded">{selectedReq.utr_number}</span></div>
             </div>
-            <p className="text-sm text-slate-600 mb-6">This will activate the {selectedReq.plan_requested} plan and send an activation email to the user.</p>
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-slate-700 mb-2">Activate Plan Duration</label>
+              <select
+                value={approvePlanId}
+                onChange={(e) => setApprovePlanId(e.target.value as '1-year' | '2-year')}
+                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-slate-900"
+              >
+                <option value="1-year">Premium – 1 Year (₹2,000 · 365 days)</option>
+                <option value="2-year">Premium – 2 Years (₹3,000 · 730 days)</option>
+              </select>
+            </div>
+            <p className="text-sm text-slate-600 mb-6">This will activate the selected Premium plan and send an activation email to the user.</p>
             <div className="flex gap-3 justify-end">
               <button onClick={() => setModalType(null)} className="px-4 py-2 font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
               <button onClick={() => handleAction(selectedReq.id, 'approve')} className="px-4 py-2 font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition">Confirm Approve</button>

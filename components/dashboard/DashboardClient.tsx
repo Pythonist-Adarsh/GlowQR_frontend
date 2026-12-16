@@ -500,7 +500,7 @@ export function DashboardClient({
                   onClick={() => openUpgradeModal("premium")}
                   className="w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all"
                 >
-                  Upgrade to Premium ₹399/month
+                  Upgrade to Premium (₹2,000/year)
                 </button>
               </div>
               <p className="text-xs text-slate-500 font-medium">
@@ -551,13 +551,13 @@ export function DashboardClient({
                 </div>
                 <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
                   <h3 className="font-bold text-slate-700 mb-2">
-                    Billing Cycle
+                    Plan Duration
                   </h3>
                   <p className="text-slate-900 text-xl font-black capitalize">{user.plan === "trial" ? "3 Days Free" : user.billing_cycle}</p>
                 </div>
                 <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
                   <h3 className="font-bold text-slate-700 mb-2">
-                    Next Payment
+                    Valid Until
                   </h3>
                   <p className="text-slate-900 text-xl font-black">
                     {user.plan === "trial"

@@ -8,8 +8,6 @@ import toast from 'react-hot-toast';
 export default function SettingsPage() {
   const [settings, setSettings] = useState<any>({
     upi_id: '',
-    basic_plan_price: 199,
-    premium_plan_price: 499,
     notification_email: '',
     notify_on_upgrade: true,
     notify_on_negative: true,
@@ -104,27 +102,6 @@ export default function SettingsPage() {
 
       <form onSubmit={handleSave} className="space-y-8">
         
-        {/* Payment Settings */}
-        <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
-            <CreditCard className="w-5 h-5 text-slate-500" />
-            <h2 className="text-lg font-bold text-slate-900">Payment Settings</h2>
-          </div>
-          <div className="p-6 space-y-6">
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Basic Plan Price (₹)</label>
-                <input type="number" name="basic_plan_price" value={settings.basic_plan_price} onChange={handleChange} className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 text-slate-900" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Premium Plan Price (₹)</label>
-                <input type="number" name="premium_plan_price" value={settings.premium_plan_price} onChange={handleChange} className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 text-slate-900" />
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Notification Settings */}
         <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center gap-3">

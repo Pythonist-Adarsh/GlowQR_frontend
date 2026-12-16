@@ -136,8 +136,8 @@ export const AnalyticsTab = ({ businessId, businessData }: { businessId?: number
             <LockedSection 
               title="Analytics Locked" 
               description="Unlock visitor trends, menu performance, Google connect scores, and Premium AI insights."
-              requiredPlan="basic"
-              price="₹199"
+              requiredPlan="premium"
+              price="₹2,000/year"
             />
           </div>
         ) : (
@@ -186,7 +186,7 @@ export const AnalyticsTab = ({ businessId, businessData }: { businessId?: number
                     title="Premium Intelligence Locked" 
                     description="Unlock AI Problem Detection, Revenue Impact estimators, Heatmaps, and Instant low-rating alerts."
                     requiredPlan="premium"
-                    price="₹499"
+                    price="₹2,000/year"
                   />
                 </div>
               )}
