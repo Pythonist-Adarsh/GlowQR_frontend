@@ -47,12 +47,20 @@ export default function PaymentsPage() {
     fetchOrders();
   }, [statusFilter]);
 
-  const handleVerify = async (orderId: string, planId: '1-year' | '2-year') => {
+  const hasValidStoredOrder = (order: PaymentOrder | null) => {
+    if (!order) return false;
+    const p = (order.plan_name || '').toLowerCase();
+    const hasPlan = ['1-year', '2-year', 'yearly', 'quarterly', 'monthly'].some((k) => p.includes(k));
+    return hasPlan && Number(order.amount || 0) > 0;
+  };
+
+  const handleVerify = async (order: PaymentOrder, planId: '1-year' | '2-year') => {
     try {
-      const res = await fetch(`/api/admin-proxy/payment-orders/${orderId}/verify`, {
+      const body = hasValidStoredOrder(order) ? {} : { plan_id: planId };
+      const res = await fetch(`/api/admin-proxy/payment-orders/${order.id}/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan_id: planId })
+        body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error('Verification failed');
       toast.success('Payment verified and plan activated');
@@ -194,23 +202,26 @@ export default function PaymentsPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-4">Verify Payment & Activate</h2>
             <div className="bg-slate-50 p-4 rounded-xl mb-4 space-y-2 text-sm text-slate-700">
               <div className="flex justify-between"><span>Business:</span> <span className="font-bold">{selectedOrder.business_name}</span></div>
-              <div className="flex justify-between"><span>Reported Amount:</span> <span className="font-bold">₹{selectedOrder.amount}</span></div>
+              <div className="flex justify-between"><span>Plan:</span> <span className="font-bold">{selectedOrder.plan_name}</span></div>
+              <div className="flex justify-between"><span>Paid Amount:</span> <span className="font-bold">₹{selectedOrder.amount}</span></div>
               <div className="flex justify-between"><span>UTR:</span> <span className="font-mono bg-slate-200 px-1 rounded">{selectedOrder.utr_reference || 'N/A'}</span></div>
             </div>
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-slate-700 mb-2">Select Plan to Activate</label>
-              <select
-                value={verifyPlanId}
-                onChange={(e) => setVerifyPlanId(e.target.value as '1-year' | '2-year')}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-slate-900"
-              >
-                <option value="1-year">Premium – 1 Year (₹2,000 · 365 days)</option>
-                <option value="2-year">Premium – 2 Years (₹3,000 · 730 days)</option>
-              </select>
-            </div>
+            {!hasValidStoredOrder(selectedOrder) && (
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-slate-700 mb-2">Select Plan to Activate (Order has no valid plan)</label>
+                <select
+                  value={verifyPlanId}
+                  onChange={(e) => setVerifyPlanId(e.target.value as '1-year' | '2-year')}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-slate-900"
+                >
+                  <option value="1-year">Premium – 1 Year (₹2,000 · 365 days)</option>
+                  <option value="2-year">Premium – 2 Years (₹3,000 · 730 days)</option>
+                </select>
+              </div>
+            )}
             <div className="flex gap-3 justify-end">
               <button onClick={() => setSelectedOrder(null)} className="px-4 py-2 font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
-              <button onClick={() => handleVerify(selectedOrder.id, verifyPlanId)} className="px-4 py-2 font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition">Confirm & Activate</button>
+              <button onClick={() => handleVerify(selectedOrder, verifyPlanId)} className="px-4 py-2 font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition">Confirm & Activate</button>
             </div>
           </div>
         </div>
