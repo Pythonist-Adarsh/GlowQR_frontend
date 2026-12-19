@@ -13,6 +13,7 @@ import { MobilePreview } from '@/components/landing/MobilePreview'
 import { UseCases } from '@/components/landing/UseCases'
 import { HowItWorks } from '@/components/landing/HowItWorks'
 import { Pricing } from '@/components/landing/Pricing'
+import { OneTapSection } from '@/components/landing/OneTapSection'
 import { DashboardPreview } from '@/components/landing/DashboardPreview'
 import { TrustedBy } from '@/components/landing/TrustedBy'
 import { Testimonials } from '@/components/landing/Testimonials'
@@ -55,6 +56,7 @@ export function LandingPage() {
           <DashboardPreview />
         </section>
         <Pricing />
+        <OneTapSection />
         <TrustedBy />
         <Testimonials />
         <FAQ />

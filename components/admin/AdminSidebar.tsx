@@ -17,7 +17,8 @@ import {
   Target,
   Menu,
   X,
-  Activity
+  Activity,
+  Smartphone
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '@/lib/api-config';
@@ -68,6 +69,7 @@ export function AdminSidebar() {
     { name: 'Revenue', href: '/admin/revenue', icon: CreditCard },
     { name: 'Feedback', href: '/admin/feedback', icon: MessageSquareWarning },
     { name: 'Prospects', href: '/admin/prospects', icon: Target },
+    { name: 'Early Access', href: '/admin/waitlist', icon: Smartphone },
     { name: 'Bomb Alerts', href: '/admin/bomb-alerts', icon: ShieldAlert },
     { name: 'Review Simulator', href: '/admin/simulator', icon: FlaskConical },
     { name: 'Settings', href: '/admin/settings', icon: Settings },
