@@ -34,6 +34,7 @@ export default function PrivacyPage() {
           <p>b) Customers who scan a QR code: the rating and options they select, the language or tone they choose, the review text drafted or edited on the page, and scan date and time. Customers do not need to create an account.</p>
           <p>c) Payments: processed by Cashfree. We receive the transaction ID, amount and payment status. We do not store card, UPI or bank details.</p>
           <p>d) Usage and campaign data: pages visited and device/browser information through Google Analytics (GA4), and campaign details such as UTM parameters, click IDs and the referring site, which are saved in your browser for up to 30 days to understand where visitors come from. Details such as email, phone and name are not sent to analytics.</p>
+          <p>e) Early Access Program (GlowQR 1-Tap): we collect your name, business name, WhatsApp number, email, and consent timestamp so we can contact you on WhatsApp and email about GlowQR 1-Tap.</p>
 
           <h2 className="text-[var(--text-primary)]">4. Why we use it</h2>
           <ul>
