@@ -37,6 +37,7 @@ export function LandingPage() {
       <main>
         <Hero />
         <FeatureIntro />
+        <OneTapSection />
         <CoreQr />
         <FeaturesGrid />
         <MobilePreview />
@@ -56,7 +57,6 @@ export function LandingPage() {
           <DashboardPreview />
         </section>
         <Pricing />
-        <OneTapSection />
         <TrustedBy />
         <Testimonials />
         <FAQ />

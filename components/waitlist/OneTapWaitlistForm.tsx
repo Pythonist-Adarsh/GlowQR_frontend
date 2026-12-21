@@ -123,9 +123,9 @@ export function OneTapWaitlistForm() {
   if (submitted) {
     return (
       <div className="min-h-[468px] flex flex-col items-center justify-center text-center px-2 py-6">
-        <div className="relative mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
-          <span className="ea-success-burst absolute inset-0 rounded-full border-2 border-emerald-500/50" />
-          <span className="ea-nfc-ring absolute inset-0 rounded-full border border-teal-500/35" />
+        <div className="relative mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#1A8A3C]/15 text-[#1A8A3C] dark:text-[#28b856]">
+          <span className="ea-success-burst absolute inset-0 rounded-full border-2 border-[#1A8A3C]/50" />
+          <span className="ea-nfc-ring absolute inset-0 rounded-full border border-[#1A8A3C]/35" />
           <CheckCircle2 className="relative h-9 w-9" />
         </div>
         <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
@@ -136,7 +136,7 @@ export function OneTapWaitlistForm() {
         </p>
         <Link
           href="/"
-          className="mt-7 inline-flex items-center justify-center rounded-xl border border-[var(--border-card)] bg-[var(--bg-secondary)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:border-emerald-500/50"
+          className="mt-7 inline-flex items-center justify-center rounded-xl border border-[var(--border-card)] bg-[var(--bg-secondary)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[#1A8A3C]/60"
         >
           Back to home
         </Link>
@@ -166,7 +166,7 @@ export function OneTapWaitlistForm() {
             Name <span className="text-red-500">*</span>
           </label>
           <div className="relative group">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 transition-colors group-focus-within:text-emerald-500" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 transition-colors group-focus-within:text-[#1A8A3C] dark:group-focus-within:text-[#28b856]" />
             <input
               id="ea-name"
               name="name"
@@ -179,7 +179,7 @@ export function OneTapWaitlistForm() {
                 if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
               }}
               placeholder="Your full name"
-              className="w-full rounded-xl border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/[0.05] pl-10 pr-4 py-2.5 text-sm sm:text-base text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 transition duration-150 focus:border-emerald-500 focus:bg-white dark:focus:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
+              className="w-full rounded-xl border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/[0.05] pl-10 pr-4 py-2.5 text-sm sm:text-base text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 transition duration-150 focus:border-[#1A8A3C] focus:bg-white dark:focus:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-[#1A8A3C]/25"
             />
           </div>
           {fieldErrors.name && <p className="mt-1 text-xs text-red-500">{fieldErrors.name}</p>}
@@ -190,7 +190,7 @@ export function OneTapWaitlistForm() {
             Business Name <span className="text-red-500">*</span>
           </label>
           <div className="relative group">
-            <Store className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 transition-colors group-focus-within:text-emerald-500" />
+            <Store className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 transition-colors group-focus-within:text-[#1A8A3C] dark:group-focus-within:text-[#28b856]" />
             <input
               id="ea-business"
               name="business_name"
@@ -203,7 +203,7 @@ export function OneTapWaitlistForm() {
                 if (fieldErrors.businessName) setFieldErrors((p) => ({ ...p, businessName: undefined }));
               }}
               placeholder="e.g. Spice Garden Cafe"
-              className="w-full rounded-xl border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/[0.05] pl-10 pr-4 py-2.5 text-sm sm:text-base text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 transition duration-150 focus:border-emerald-500 focus:bg-white dark:focus:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
+              className="w-full rounded-xl border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/[0.05] pl-10 pr-4 py-2.5 text-sm sm:text-base text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 transition duration-150 focus:border-[#1A8A3C] focus:bg-white dark:focus:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-[#1A8A3C]/25"
             />
           </div>
           {fieldErrors.businessName && <p className="mt-1 text-xs text-red-500">{fieldErrors.businessName}</p>}
@@ -213,9 +213,9 @@ export function OneTapWaitlistForm() {
           <label htmlFor="ea-whatsapp" className="block text-xs font-semibold uppercase tracking-wide text-neutral-700 dark:text-neutral-200 mb-1.5">
             WhatsApp Number <span className="text-red-500">*</span>
           </label>
-          <div className="flex rounded-xl border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/[0.05] transition duration-150 focus-within:border-emerald-500 focus-within:bg-white dark:focus-within:bg-white/[0.08] focus-within:ring-2 focus-within:ring-emerald-500/25 overflow-hidden">
+          <div className="flex rounded-xl border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/[0.05] transition duration-150 focus-within:border-[#1A8A3C] focus-within:bg-white dark:focus-within:bg-white/[0.08] focus-within:ring-2 focus-within:ring-[#1A8A3C]/25 overflow-hidden">
             <span className="inline-flex items-center gap-1.5 border-r border-neutral-300 dark:border-white/15 bg-neutral-100 dark:bg-white/[0.07] px-3 text-sm font-semibold tabular-nums text-neutral-700 dark:text-neutral-200 select-none">
-              <MessageCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <MessageCircle className="h-4 w-4 text-[#1A8A3C] dark:text-[#28b856]" />
               +91
             </span>
             <input
@@ -242,7 +242,7 @@ export function OneTapWaitlistForm() {
             Email <span className="text-red-500">*</span>
           </label>
           <div className="relative group">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 transition-colors group-focus-within:text-emerald-500" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 transition-colors group-focus-within:text-[#1A8A3C] dark:group-focus-within:text-[#28b856]" />
             <input
               id="ea-email"
               name="email"
@@ -255,7 +255,7 @@ export function OneTapWaitlistForm() {
                 if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
               }}
               placeholder="you@gmail.com"
-              className="w-full rounded-xl border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/[0.05] pl-10 pr-4 py-2.5 text-sm sm:text-base text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 transition duration-150 focus:border-emerald-500 focus:bg-white dark:focus:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
+              className="w-full rounded-xl border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/[0.05] pl-10 pr-4 py-2.5 text-sm sm:text-base text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 transition duration-150 focus:border-[#1A8A3C] focus:bg-white dark:focus:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-[#1A8A3C]/25"
             />
           </div>
           {fieldErrors.email && <p className="mt-1 text-xs text-red-500">{fieldErrors.email}</p>}
@@ -271,11 +271,11 @@ export function OneTapWaitlistForm() {
                 setConsent(e.target.checked);
                 if (fieldErrors.consent) setFieldErrors((p) => ({ ...p, consent: undefined }));
               }}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-300 dark:border-white/25 accent-emerald-600 focus:ring-emerald-500"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-300 dark:border-white/25 accent-[#1A8A3C] focus:ring-[#1A8A3C]"
             />
             <span className="text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
               {CONSENT_TEXT}{' '}
-              <Link href="/privacy" className="font-semibold text-emerald-700 dark:text-emerald-400 underline underline-offset-2 hover:opacity-80">
+              <Link href="/privacy" className="font-semibold text-[#1A8A3C] dark:text-[#28b856] underline underline-offset-2 hover:opacity-80">
                 Privacy Policy
               </Link>
             </span>
@@ -294,7 +294,7 @@ export function OneTapWaitlistForm() {
         <button
           type="submit"
           disabled={loading}
-          className="ea-btn-shine-wrap relative overflow-hidden w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg shadow-emerald-600/25 transition duration-150 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.985] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+          className="ea-btn-shine-wrap relative overflow-hidden w-full rounded-xl bg-[#1A8A3C] px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg shadow-[#1A8A3C]/25 transition duration-150 hover:bg-[#157332] active:scale-[0.985] focus:outline-none focus:ring-2 focus:ring-[#1A8A3C]/50 disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
         >
           <span
             aria-hidden="true"
