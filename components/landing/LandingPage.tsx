@@ -44,7 +44,7 @@ export function LandingPage() {
         <HowItWorks />
         <section className="py-24 px-4 relative z-10">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 className="mb-8 font-display text-3xl md:text-4xl font-bold tracking-tight text-white">
+            <h2 className="mb-8 font-display text-3xl md:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
               Ready to get started?
             </h2>
             <div className="flex justify-center">
