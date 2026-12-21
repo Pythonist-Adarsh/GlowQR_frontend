@@ -443,3 +443,119 @@ h6,
   box-shadow: var(--shadow-lg);
   background: var(--bg-secondary);
 }
+
+/* ── Early Access Premium Page ─────────────────────────────────────── */
+.ea-aurora-bg {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 10% 5%, rgba(0, 0, 0, 0.035), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 90% 15%, rgba(0, 0, 0, 0.025), transparent 60%),
+    radial-gradient(rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+[data-theme='dark'] .ea-aurora-bg {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 10% 5%, rgba(255, 255, 255, 0.045), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 90% 15%, rgba(255, 255, 255, 0.03), transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+@keyframes ea-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ea-stagger-1 { animation: ea-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ea-stagger-2 { animation: ea-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.07s both; }
+.ea-stagger-3 { animation: ea-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
+
+@keyframes ea-nfc-ring {
+  0% { transform: scale(0.75); opacity: 0.75; }
+  75% { transform: scale(1.75); opacity: 0; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.ea-nfc-ring {
+  animation: ea-nfc-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.ea-nfc-ring-delay {
+  animation: ea-nfc-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.3s infinite;
+}
+
+@keyframes ea-card-tap {
+  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+  45%, 55% { transform: translate(-10px, -6px) rotate(-1deg); }
+}
+
+.ea-card-tap {
+  animation: ea-card-tap 3.4s ease-in-out infinite;
+}
+
+@keyframes ea-review-pop {
+  0%, 35% { opacity: 0.45; transform: translateY(6px) scale(0.97); }
+  55%, 85% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0.45; transform: translateY(6px) scale(0.97); }
+}
+
+.ea-review-pop {
+  animation: ea-review-pop 3.4s ease-in-out infinite;
+}
+
+@keyframes ea-btn-shine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+.ea-btn-shine-wrap:hover .ea-btn-shine {
+  animation: ea-btn-shine 0.75s ease-out;
+}
+
+@keyframes ea-success-burst {
+  0% { transform: scale(0.6); opacity: 0.85; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.ea-success-burst {
+  animation: ea-success-burst 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (max-width: 400px) {
+  .early-access-page .landing-nav > div {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 6px;
+  }
+  .early-access-page .landing-nav a[href="/score"] {
+    white-space: nowrap;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ea-stagger-1,
+  .ea-stagger-2,
+  .ea-stagger-3,
+  .ea-nfc-ring,
+  .ea-nfc-ring-delay,
+  .ea-card-tap,
+  .ea-review-pop,
+  .ea-success-burst,
+  .ea-btn-shine-wrap:hover .ea-btn-shine {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .ea-nfc-ring,
+  .ea-nfc-ring-delay {
+    opacity: 0.25 !important;
+  }
+}
