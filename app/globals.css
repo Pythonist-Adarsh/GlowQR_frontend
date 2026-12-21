@@ -447,17 +447,17 @@ h6,
 /* ── Early Access Premium Page ─────────────────────────────────────── */
 .ea-aurora-bg {
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(16, 185, 129, 0.12), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(20, 184, 166, 0.10), transparent 60%),
-    radial-gradient(rgba(16, 185, 129, 0.10) 1px, transparent 1px);
+    radial-gradient(ellipse 75% 45% at 10% 5%, rgba(16, 185, 129, 0.05), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 90% 15%, rgba(20, 184, 166, 0.04), transparent 60%),
+    radial-gradient(rgba(0, 0, 0, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
 [data-theme='dark'] .ea-aurora-bg {
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(16, 185, 129, 0.16), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(20, 184, 166, 0.12), transparent 60%),
-    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    radial-gradient(ellipse 75% 45% at 10% 5%, rgba(16, 185, 129, 0.065), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 90% 15%, rgba(20, 184, 166, 0.05), transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
