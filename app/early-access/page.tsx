@@ -23,13 +23,13 @@ export default function EarlyAccessPage() {
         <div className="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* Hero block (compact above form on mobile, top-left on desktop) */}
           <div className="ea-stagger-1 lg:col-span-6 lg:col-start-1 lg:row-start-1">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#1A8A3C]/30 bg-[#1A8A3C]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1A8A3C] dark:text-[#28b856]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--bg-secondary)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               <Smartphone className="h-3.5 w-3.5" />
               EARLY ACCESS PROGRAM
             </span>
             <h1 className="mt-3 font-display text-2xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-[1.2]">
               <span className="block text-[var(--text-primary)]">Get early access to</span>
-              <span className="mt-1 block whitespace-nowrap text-[#1A8A3C] dark:text-[#28b856]">
+              <span className="mt-1 block whitespace-nowrap bg-gradient-to-r from-neutral-900 via-neutral-600 to-neutral-900 dark:from-white dark:via-neutral-300 dark:to-white bg-clip-text text-transparent">
                 GlowQR 1-Tap
               </span>
             </h1>
@@ -42,9 +42,9 @@ export default function EarlyAccessPage() {
           <div className="ea-stagger-2 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 relative">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-[#1A8A3C]/10 blur-3xl"
+              className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-neutral-500/10 dark:bg-white/5 blur-3xl"
             />
-            <div className="relative rounded-3xl p-[1px] bg-gradient-to-br from-[#1A8A3C]/25 via-neutral-200/80 to-neutral-200/60 dark:via-white/10 dark:to-white/5 shadow-xl shadow-black/5 dark:shadow-black/40">
+            <div className="relative rounded-3xl p-[1px] bg-gradient-to-br from-neutral-300/80 via-neutral-200/80 to-neutral-200/60 dark:from-white/20 dark:via-white/10 dark:to-white/5 shadow-xl shadow-black/5 dark:shadow-black/40">
               <div className="rounded-[calc(1.5rem-1px)] bg-white/95 dark:bg-[#111111]/95 backdrop-blur-xl p-5 sm:p-8">
                 <Suspense fallback={<div className="min-h-[468px] animate-pulse rounded-2xl bg-[var(--bg-secondary)]" />}>
                   <OneTapWaitlistForm />
@@ -66,7 +66,7 @@ export default function EarlyAccessPage() {
                     Tap card. Review screen opens.
                   </h2>
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/10 text-[#1A8A3C] dark:text-[#28b856]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-900 dark:text-white">
                   <Wifi className="h-4 w-4 rotate-90" />
                 </span>
               </div>
@@ -76,7 +76,7 @@ export default function EarlyAccessPage() {
                 {/* Expanding NFC tap rings */}
                 <div className="relative flex items-center justify-center gap-4 sm:gap-6">
                   {/* NFC Card */}
-                  <div className="ea-card-tap relative z-10 w-28 sm:w-32 rounded-2xl border border-[#1A8A3C]/40 bg-[#1A8A3C] p-3 text-white shadow-lg">
+                  <div className="ea-card-tap relative z-10 w-28 sm:w-32 rounded-2xl border border-white/15 bg-gradient-to-br from-[#111111] via-[#262626] to-[#111111] p-3 text-white shadow-lg">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold tracking-wider uppercase opacity-90">1-Tap</span>
                       <Wifi className="h-3.5 w-3.5 rotate-90 opacity-90" />
@@ -86,9 +86,9 @@ export default function EarlyAccessPage() {
 
                   {/* Tap Pulse Rings */}
                   <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
-                    <span className="ea-nfc-ring absolute inset-0 rounded-full border-2 border-[#1A8A3C]/60" />
-                    <span className="ea-nfc-ring-delay absolute inset-0 rounded-full border-2 border-[#1A8A3C]/40" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#1A8A3C]" />
+                    <span className="ea-nfc-ring absolute inset-0 rounded-full border-2 border-neutral-900/45 dark:border-white/45" />
+                    <span className="ea-nfc-ring-delay absolute inset-0 rounded-full border-2 border-neutral-900/25 dark:border-white/25" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-neutral-900 dark:bg-white" />
                   </div>
 
                   {/* Phone with appearing Review Screen */}
@@ -115,7 +115,7 @@ export default function EarlyAccessPage() {
             {/* 2. Two smaller Bento Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md p-4">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-100 dark:bg-white/10 text-[#1A8A3C] dark:text-[#28b856]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-100 dark:bg-white/10 text-neutral-900 dark:text-white">
                   <Zap className="h-4 w-4" />
                 </span>
                 <p className="mt-2.5 text-sm font-semibold text-[var(--text-primary)]">
@@ -127,7 +127,7 @@ export default function EarlyAccessPage() {
               </div>
 
               <div className="rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md p-4">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-100 dark:bg-white/10 text-[#1A8A3C] dark:text-[#28b856]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-100 dark:bg-white/10 text-neutral-900 dark:text-white">
                   <Wifi className="h-4 w-4 rotate-90" />
                 </span>
                 <p className="mt-2.5 text-sm font-semibold text-[var(--text-primary)]">
