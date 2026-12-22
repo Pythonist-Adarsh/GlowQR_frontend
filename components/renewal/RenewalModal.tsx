@@ -71,7 +71,7 @@ export function RenewalModal({ isOpen, onClose }: RenewalModalProps) {
       const data = await res.json();
       
       const cashfree = await load({
-        mode: 'production', 
+        mode: process.env.NEXT_PUBLIC_CASHFREE_MODE === 'sandbox' ? 'sandbox' : 'production',
       });
       
       cashfree.checkout({
