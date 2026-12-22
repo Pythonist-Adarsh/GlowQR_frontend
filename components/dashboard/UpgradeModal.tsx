@@ -25,7 +25,7 @@ const PLAN_OPTIONS = [
     title: 'Premium – 2 Years',
     badge: 'Most Popular · Save ₹1,000',
     priceLabel: '₹3,000',
-    subtitle: '730 days · Just ₹1,500/year · NFC + QR card (2 years)',
+    subtitle: '730 days · Just ₹1,500/year · NFC + QR card included',
   },
 ];
 
@@ -100,11 +100,11 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
               <X className="w-5 h-5" />
             </button>
 
-            <div className="p-8">
+            <div className="p-6 sm:p-8">
               <div className="space-y-5">
                 <div>
                   <h2 className="text-2xl font-bold text-slate-900">Upgrade to Premium</h2>
-                  <p className="text-sm text-slate-500 mt-1">No monthly charges. Pay once.</p>
+                  <p className="text-sm text-slate-600 mt-1">No monthly charges. Pay once.</p>
                 </div>
 
                 <div className="space-y-3">
@@ -114,12 +114,12 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
                       onClick={() => !loading && setSelectedPlanId(opt.id)}
                       className={`p-4 rounded-xl border-2 cursor-pointer transition-all relative ${
                         selectedPlanId === opt.id
-                          ? 'border-slate-900 bg-slate-50'
+                          ? 'border-[#1A8A3C] bg-neutral-50'
                           : 'border-slate-200 hover:border-slate-300'
                       }`}
                     >
                       {opt.badge && (
-                        <span className="inline-block mb-1.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                        <span className="inline-block mb-1.5 text-[10px] font-bold uppercase tracking-wider bg-[#1A8A3C]/12 text-[#1A8A3C] px-2.5 py-0.5 rounded-full">
                           {opt.badge}
                         </span>
                       )}
@@ -137,11 +137,11 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
                 <button 
                   onClick={handleContinueToPayment}
                   disabled={loading}
-                  className="w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-colors disabled:opacity-70 flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-[#1A8A3C] text-white rounded-xl font-bold hover:bg-[#157332] transition-colors disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {loading ? 'Processing...' : 'Pay Securely →'}
                 </button>
-                <p className="text-center text-xs text-slate-400 font-medium">Secured by Cashfree Payments · No auto-renewal</p>
+                <p className="text-center text-xs text-slate-500 font-medium">Secured by Cashfree Payments · One-time payment</p>
               </div>
             </div>
           </motion.div>
