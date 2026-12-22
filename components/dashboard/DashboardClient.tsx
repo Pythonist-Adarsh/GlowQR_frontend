@@ -231,6 +231,7 @@ export function DashboardClient({
     subscription_status: userData?.subscription_status || (userData?.plan === "premium" ? "Active" : "Trial"),
     current_period_end: userData?.current_period_end || null,
     billing_cycle: userData?.billing_cycle || null,
+    trial_blocked: Boolean(userData?.trial_blocked),
   };
 
   const formatPlanName = (plan?: string | null) => {
@@ -440,6 +441,22 @@ export function DashboardClient({
 
       {/* Main Content */}
       <main className="flex-1 p-10 overflow-y-auto relative">
+        {user.trial_blocked && (
+          <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-3 text-amber-900">
+              <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
+              <span className="text-sm font-semibold">
+                A trial was already used for this business. Choose a plan to continue.
+              </span>
+            </div>
+            <Link
+              href="/pricing"
+              className="shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
+            >
+              Choose a plan →
+            </Link>
+          </div>
+        )}
         
         {!isOnboarded ? (
           <div className="w-full h-full flex flex-col items-center justify-center pt-10">

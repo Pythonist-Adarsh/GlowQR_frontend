@@ -1259,6 +1259,7 @@ export default function OnboardingWizard() {
   const [loading, setLoading] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [trialBlockedInfo, setTrialBlockedInfo] = useState<{ message: string; pricingUrl: string } | null>(null)
   const [nfcError, setNfcError] = useState<string | null>(null)
   const nfcInputRef = useRef<HTMLInputElement | null>(null)
   const [isNewUser, setIsNewUser] = useState(false)
@@ -1634,6 +1635,14 @@ export default function OnboardingWizard() {
       return false;
     }
     const completeData = await completeRes.json();
+    if (Boolean(completeData?.trial_blocked)) {
+      setTrialBlockedInfo({
+        message: completeData?.trial_message || 'A trial was already used for this business. Choose a plan to continue.',
+        pricingUrl: completeData?.pricing_url || '/pricing',
+      });
+    } else {
+      setTrialBlockedInfo(null);
+    }
     if (completeData.qr_code && completeData.qr_code.scan_url) {
       updateData({ scanUrl: completeData.qr_code.scan_url });
     }
@@ -1846,6 +1855,17 @@ export default function OnboardingWizard() {
 
         {/* Card Body */}
         <div className="relative z-10 p-10 max-h-[65vh] overflow-y-auto custom-scrollbar">
+          {trialBlockedInfo && (
+            <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-amber-900">
+              <span className="text-sm font-semibold">{trialBlockedInfo.message}</span>
+              <a
+                href={trialBlockedInfo.pricingUrl}
+                className="shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
+              >
+                Choose a plan →
+              </a>
+            </div>
+          )}
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}
