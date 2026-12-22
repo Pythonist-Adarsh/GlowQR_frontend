@@ -27,8 +27,8 @@ const faqs = [
     a: 'Under 5 minutes. Add your business details and menu/services once, we generate your QR code and print-ready card, and you\'re live — no developer or technical help required.',
   },
   {
-    q: 'Can I switch or cancel my plan anytime?',
-    a: 'Yes. You can upgrade, downgrade, or cancel anytime — no long-term lock-in, no cancellation fees.',
+    q: 'Are there any monthly charges or auto-renewal?',
+    a: 'No. GlowQR has no monthly charges and no auto-renewal. You pay once for either 1 Year (₹2,000 for 365 days) or 2 Years (₹3,000 for 730 days), and your NFC + QR card is included.',
   },
 ]
 

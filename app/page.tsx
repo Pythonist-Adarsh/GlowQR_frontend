@@ -40,11 +40,20 @@ export default function Home() {
               "operatingSystem": "Web",
               "description": "AI-powered QR code platform that helps Indian local businesses get more Google reviews automatically.",
               "url": "https://www.glowqr.com",
-              "offers": {
-                "@type": "Offer",
-                "price": "399",
-                "priceCurrency": "INR"
-              }
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "name": "Premium – 1 Year",
+                  "price": "2000",
+                  "priceCurrency": "INR"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Premium – 2 Years",
+                  "price": "3000",
+                  "priceCurrency": "INR"
+                }
+              ]
             },
             {
               "@context": "https://schema.org",

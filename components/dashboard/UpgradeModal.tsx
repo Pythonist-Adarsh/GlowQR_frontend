@@ -3,7 +3,7 @@ import { toast } from 'react-hot-toast';
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api-config';
 import { load } from '@cashfreepayments/cashfree-js';
 
@@ -13,37 +13,43 @@ interface UpgradeModalProps {
   defaultPlan?: 'premium';
 }
 
-export function UpgradeModal({ isOpen, onClose, defaultPlan = 'premium' }: UpgradeModalProps) {
-  const [selectedPlan, setSelectedPlan] = useState(defaultPlan);
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'quarterly' | 'yearly'>('monthly');
+const PLAN_OPTIONS = [
+  {
+    id: '1-year' as const,
+    title: 'Premium – 1 Year',
+    priceLabel: '₹2,000',
+    subtitle: '365 days · One-time · NFC + QR card included',
+  },
+  {
+    id: '2-year' as const,
+    title: 'Premium – 2 Years',
+    badge: 'Most Popular · Save ₹1,000',
+    priceLabel: '₹3,000',
+    subtitle: '730 days · Just ₹1,500/year · NFC + QR card included',
+  },
+];
+
+export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
+  const [selectedPlanId, setSelectedPlanId] = useState<'1-year' | '2-year'>('2-year');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      const storedPlan = localStorage.getItem('glowqr_intended_plan');
       const storedBilling = localStorage.getItem('glowqr_intended_billing');
-      
-      if (storedPlan === 'premium') {
-        setSelectedPlan('premium');
+      if (storedBilling === '1-year' || storedBilling === '2-year') {
+        setSelectedPlanId(storedBilling);
       } else {
-        setSelectedPlan('premium');
-      }
-      
-      if (storedBilling === 'monthly' || storedBilling === 'quarterly' || storedBilling === 'yearly') {
-        setBillingCycle(storedBilling as 'monthly' | 'quarterly' | 'yearly');
-      } else {
-        setBillingCycle('monthly');
+        setSelectedPlanId('2-year');
       }
       setLoading(false);
+      setError(null);
     }
   }, [isOpen]);
 
-  let price = 399;
-  if (billingCycle === 'quarterly') price = 999;
-  if (billingCycle === 'yearly') price = 3999;
-
   const handleContinueToPayment = async () => {
     setLoading(true);
+    setError(null);
     try {
       const accessToken = localStorage.getItem('token');
       const res = await fetch(`${API_BASE_URL}/api/renewal/cashfree/create-order`, {
@@ -53,30 +59,38 @@ export function UpgradeModal({ isOpen, onClose, defaultPlan = 'premium' }: Upgra
           ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {})
         },
         body: JSON.stringify({
-          plan: selectedPlan,
-          amount_paid: price,
-          billing_cycle: billingCycle,
+          plan_id: selectedPlanId,
           request_type: 'upgrade'
         })
       });
       
       if (!res.ok) {
-        throw new Error('Failed to create order');
+        const errData = await res.json().catch(() => ({}));
+        const message =
+          typeof errData?.detail === 'string'
+            ? errData.detail
+            : 'Failed to initiate payment. Please try again.';
+        throw new Error(message);
       }
       
       const data = await res.json();
       
       const cashfree = await load({
-        mode: 'production', 
+        mode: process.env.NEXT_PUBLIC_CASHFREE_MODE === 'sandbox' ? 'sandbox' : 'production',
       });
       
       cashfree.checkout({
         paymentSessionId: data.payment_session_id
       });
       
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error("Failed to initiate payment. Please try again.");
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Failed to initiate payment. Please try again.';
+      setError(message);
+      toast.error(message);
       setLoading(false);
     }
   };
@@ -99,70 +113,54 @@ export function UpgradeModal({ isOpen, onClose, defaultPlan = 'premium' }: Upgra
               <X className="w-5 h-5" />
             </button>
 
-            <div className="p-8">
-              <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-slate-900">Upgrade Plan</h2>
-                
-                <div className="flex flex-col gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                  <div className="grid grid-cols-3 gap-1">
-                    <button
-                      onClick={() => setBillingCycle('monthly')}
-                      disabled={loading}
-                      className={`py-1 text-sm font-semibold rounded-lg transition-colors ${billingCycle === 'monthly' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`}
-                    >
-                      Monthly
-                    </button>
-                    <button
-                      onClick={() => setBillingCycle('quarterly')}
-                      disabled={loading}
-                      className={`py-1 text-sm font-semibold rounded-lg transition-colors ${billingCycle === 'quarterly' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`}
-                    >
-                      Quarterly
-                    </button>
-                    <button
-                      onClick={() => setBillingCycle('yearly')}
-                      disabled={loading}
-                      className={`py-1 text-sm font-semibold rounded-lg transition-colors ${billingCycle === 'yearly' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'}`}
-                    >
-                      Yearly
-                    </button>
-                  </div>
+            <div className="p-6 sm:p-8">
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-2xl font-bold text-slate-900">Upgrade to Premium</h2>
+                  <p className="text-sm text-slate-600 mt-1">No monthly charges. Pay once.</p>
                 </div>
 
-                <div className="space-y-3 mt-4">
-                  {['premium'].map((plan) => (
-                    <div 
-                      key={plan}
-                      onClick={() => setSelectedPlan(plan as 'premium')}
-                      className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                        selectedPlan === plan 
-                          ? 'border-slate-900 bg-slate-50' 
+                <div className="space-y-3">
+                  {PLAN_OPTIONS.map((opt) => (
+                    <div
+                      key={opt.id}
+                      onClick={() => !loading && setSelectedPlanId(opt.id)}
+                      className={`p-4 rounded-xl border-2 cursor-pointer transition-all relative ${
+                        selectedPlanId === opt.id
+                          ? 'border-[#1A8A3C] bg-neutral-50'
                           : 'border-slate-200 hover:border-slate-300'
                       }`}
                     >
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <span className="font-bold capitalize text-slate-900 block">{plan} Plan</span>
-                          {billingCycle === 'quarterly' && <span className="text-xs text-green-600 font-medium">3 Months • ~₹333/mo</span>}
-                          {billingCycle === 'yearly' && <span className="text-xs text-green-600 font-medium">12 Months • ~₹333/mo</span>}
-                        </div>
-                        <span className="font-bold text-slate-900 flex items-center gap-2">
-                          {billingCycle === 'quarterly' && <span className="text-slate-400 line-through text-sm">₹1,099</span>}
-                          {billingCycle === 'yearly' ? '₹3,999/yr' : billingCycle === 'quarterly' ? '₹999/qtr' : '₹399/mo'}
+                      {opt.badge && (
+                        <span className="inline-block mb-1.5 text-[10px] font-bold uppercase tracking-wider bg-[#1A8A3C]/12 text-[#1A8A3C] px-2.5 py-0.5 rounded-full">
+                          {opt.badge}
                         </span>
+                      )}
+                      <div className="flex justify-between items-center gap-3">
+                        <div>
+                          <span className="font-bold text-slate-900 block">{opt.title}</span>
+                          <span className="text-xs text-slate-600">{opt.subtitle}</span>
+                        </div>
+                        <span className="font-bold text-lg text-slate-900 shrink-0">{opt.priceLabel}</span>
                       </div>
                     </div>
                   ))}
                 </div>
 
+                {error && (
+                  <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-red-700">
+                    {error}
+                  </div>
+                )}
+
                 <button 
                   onClick={handleContinueToPayment}
                   disabled={loading}
-                  className="w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-colors disabled:opacity-70 flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-[#1A8A3C] text-white rounded-xl font-bold hover:bg-[#157332] transition-colors disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {loading ? 'Processing...' : 'Pay Securely →'}
                 </button>
-                <p className="text-center text-xs text-slate-400 font-medium">Secured by Cashfree Payments</p>
+                <p className="text-center text-xs text-slate-500 font-medium">Secured by Cashfree Payments · One-time payment</p>
               </div>
             </div>
           </motion.div>

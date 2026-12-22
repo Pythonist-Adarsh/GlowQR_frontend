@@ -6,7 +6,8 @@ GlowQR follows Google's policies: no review gating, filtering, or blocking of ne
 
 # Pricing
 - Free Trial: 3-day free trial, 3 review suggestions per scan, free to start
-- Premium: Rs 399/month
+- Premium – 1 Year: Rs 2,000 one-time (365 days, includes NFC + QR card)
+- Premium – 2 Years: Rs 3,000 one-time (730 days, includes NFC + QR card)
 
 # Important Links
 - Home: https://www.glowqr.com/

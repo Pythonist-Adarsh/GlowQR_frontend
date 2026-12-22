@@ -5,14 +5,14 @@ import { Pricing } from '@/components/landing/Pricing'
 import { CheckCircle2 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'GlowQR Pricing: 3-Day Free Trial and Premium at ₹399/month',
-  description: 'GlowQR pricing for Indian local businesses: 3-day free trial with 3 review suggestions per scan, then Premium at ₹399/month with AI review suggestions, QR with logo, scan heatmap and weekly insights. Cancel anytime.',
+  title: 'GlowQR Pricing: 3-Day Free Trial and One-Time Premium Plans',
+  description: 'No monthly charges. Pay once. Start with a 3-day free trial, then choose Premium – 1 Year at ₹2,000 (365 days) or Premium – 2 Years at ₹3,000 (730 days), including NFC + QR card.',
   alternates: {
     canonical: 'https://www.glowqr.com/pricing',
   },
   openGraph: {
-    title: 'GlowQR Pricing: 3-Day Free Trial and Premium at ₹399/month',
-    description: 'GlowQR pricing for Indian local businesses: 3-day free trial with 3 review suggestions per scan, then Premium at ₹399/month with AI review suggestions, QR with logo, scan heatmap and weekly insights. Cancel anytime.',
+    title: 'GlowQR Pricing: 3-Day Free Trial and One-Time Premium Plans',
+    description: 'No monthly charges. Pay once. Start with a 3-day free trial, then choose Premium – 1 Year at ₹2,000 (365 days) or Premium – 2 Years at ₹3,000 (730 days), including NFC + QR card.',
   }
 }
 
@@ -30,10 +30,17 @@ const softwareAppSchema = {
     },
     {
       "@type": "Offer",
-      "name": "Premium",
-      "price": "399",
+      "name": "Premium – 1 Year",
+      "price": "2000",
       "priceCurrency": "INR",
-      "description": "billed monthly"
+      "description": "One-time payment for 365 days, includes NFC + QR card"
+    },
+    {
+      "@type": "Offer",
+      "name": "Premium – 2 Years",
+      "price": "3000",
+      "priceCurrency": "INR",
+      "description": "One-time payment for 730 days, includes NFC + QR card"
     }
   ]
 }
@@ -41,8 +48,8 @@ const softwareAppSchema = {
 export default function PricingPage() {
   const trustStatements = [
     "AI review generation included in every plan — no hidden upgrade, no asterisk",
-    "Yearly price locked for 12 months — no surprise renewal hike",
-    "Cancel anytime, no long-term contract"
+    "One-time payment with NFC + QR card included — no monthly charges",
+    "No auto-renewal — renew only when you want to"
   ];
 
   return (
@@ -59,7 +66,7 @@ export default function PricingPage() {
             <div className="grid md:grid-cols-3 gap-8">
               {trustStatements.map((statement, idx) => (
                 <div key={idx} className="flex flex-col items-center text-center gap-3">
-                  <div className="shrink-0 bg-green-100 p-3 rounded-full text-green-600">
+                  <div className="shrink-0 bg-[#1A8A3C]/12 p-3 rounded-full text-[#1A8A3C] dark:text-[#28b856]">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <p className="text-sm font-medium text-[var(--text-secondary)] leading-relaxed">

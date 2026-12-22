@@ -43,7 +43,7 @@ export const LockedSection = ({ title, description, requiredPlan, price }: Locke
         color: requiredPlan === 'premium' ? '#534AB7' : '#185FA5',
         margin: '12px 0'
       }}>
-        {requiredPlan === 'premium' ? 'Premium' : 'Basic'} — {price}/month
+        {requiredPlan === 'premium' ? 'Premium' : 'Basic'} — {price}
       </div>
       <button
         onClick={() => router.push('/subscription')}

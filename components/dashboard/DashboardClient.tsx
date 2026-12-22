@@ -69,24 +69,26 @@ export function DashboardClient({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const [qrCodes, setQrCodes] = useState<any[]>([]);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-        const res = await fetch(`${API_BASE_URL}/api/onboarding/status`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.status === 401) {
-          localStorage.removeItem("token");
-          router.push("/login");
-          return;
-        }
-        if (!res.ok) throw new Error("Failed to fetch dashboard data");
+  const fetchDashboardData = async () => {
+    setLoading(true);
+    setStatusError(null);
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        router.push("/login");
+        return;
+      }
+      const res = await fetch(`${API_BASE_URL}/api/onboarding/status`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 401) {
+        localStorage.removeItem("token");
+        router.push("/login");
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to fetch dashboard data");
 
         const data = await res.json();
         if (data.is_onboarded && data.business) {
@@ -196,10 +198,13 @@ export function DashboardClient({
         }
       } catch (err) {
         console.error(err);
+        setStatusError("Could not load your account and subscription status. Please try again.");
       } finally {
         setLoading(false);
       }
     };
+
+  useEffect(() => {
     fetchDashboardData();
   }, [router]);
 
@@ -220,12 +225,31 @@ export function DashboardClient({
   };
 
   const user = {
-    plan: userData?.plan || b?.plan || "basic",
+    plan: userData?.plan || b?.plan || "trial",
     trialEndsAt:
-      userData?.trial_ends_at || b?.trialEndsAt || new Date(Date.now() + 3 * 86400000).toISOString(),
-    subscription_status: userData?.subscription_status || "Trial",
+      userData?.trial_ends_at || b?.trialEndsAt || null,
+    subscription_status: userData?.subscription_status || (userData?.plan === "premium" ? "Active" : "Trial"),
     current_period_end: userData?.current_period_end || null,
-    billing_cycle: userData?.billing_cycle || "monthly",
+    billing_cycle: userData?.billing_cycle || null,
+  };
+
+  const formatPlanName = (plan?: string | null) => {
+    const p = (plan || "").toLowerCase();
+    if (p === "premium") return "Premium";
+    if (p === "basic") return "Basic";
+    if (p === "trial") return "Free Trial";
+    if (p === "expired") return "Expired";
+    return plan || "—";
+  };
+
+  const formatPlanDuration = (plan?: string | null, cycle?: string | null) => {
+    if ((plan || "").toLowerCase() === "trial") return "Free trial";
+    if (cycle === "1-year") return "1 Year";
+    if (cycle === "2-year") return "2 Years";
+    if (cycle === "yearly") return "1 Year";
+    if (cycle === "quarterly") return "Quarterly";
+    if (cycle === "monthly") return "Monthly";
+    return cycle || "—";
   };
 
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
@@ -284,6 +308,24 @@ export function DashboardClient({
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center dashboard-root">
         <div className="w-12 h-12 rounded-full border-4 border-slate-200 border-t-slate-900 animate-spin" />
+      </div>
+    );
+  }
+
+  if (statusError) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 dashboard-root">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8 max-w-md w-full text-center shadow-sm space-y-4">
+          <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
+          <h2 className="text-xl font-bold text-slate-900">Unable to load dashboard</h2>
+          <p className="text-sm text-slate-600">{statusError}</p>
+          <button
+            onClick={fetchDashboardData}
+            className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }
@@ -500,7 +542,7 @@ export function DashboardClient({
                   onClick={() => openUpgradeModal("premium")}
                   className="w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all"
                 >
-                  Upgrade to Premium ₹399/month
+                  Upgrade to Premium (₹2,000/year)
                 </button>
               </div>
               <p className="text-xs text-slate-500 font-medium">
@@ -520,8 +562,8 @@ export function DashboardClient({
                 <div>
                   <h2 className="text-2xl font-bold text-slate-900 mb-2">
                     Current Plan:{" "}
-                    <span className="capitalize text-[#1D9E75]">
-                      {user.plan}
+                    <span className="text-[#1A8A3C]">
+                      {formatPlanName(user.plan)}
                     </span>
                   </h2>
                   {user.plan === "trial" && (
@@ -551,13 +593,13 @@ export function DashboardClient({
                 </div>
                 <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
                   <h3 className="font-bold text-slate-700 mb-2">
-                    Billing Cycle
+                    Plan Duration
                   </h3>
-                  <p className="text-slate-900 text-xl font-black capitalize">{user.plan === "trial" ? "3 Days Free" : user.billing_cycle}</p>
+                  <p className="text-slate-900 text-xl font-black">{formatPlanDuration(user.plan, user.billing_cycle)}</p>
                 </div>
                 <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
                   <h3 className="font-bold text-slate-700 mb-2">
-                    Next Payment
+                    Valid Until
                   </h3>
                   <p className="text-slate-900 text-xl font-black">
                     {user.plan === "trial"

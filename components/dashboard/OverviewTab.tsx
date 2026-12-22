@@ -710,7 +710,7 @@ export function OverviewTab({
                   title="Rating Breakdown" 
                   description="See how customers rate you — 5★ to 1★ distribution" 
                   requiredPlan="Premium" 
-                  price="₹399/mo" 
+                  price="₹2,000/year" 
                 />
               )}
             </div>
@@ -741,7 +741,7 @@ export function OverviewTab({
                   title={topItemsTitle} 
                   description="See which items your customers love most" 
                   requiredPlan="Premium" 
-                  price="₹399/mo" 
+                  price="₹2,000/year" 
                 />
               )}
             </div>
@@ -767,7 +767,7 @@ export function OverviewTab({
                 title="AI Problem Detection" 
                 description="AI analyzes your ratings and tells you exactly what to fix" 
                 requiredPlan="Premium" 
-                price="₹499/mo" 
+                price="₹2,000/year" 
               />
             )}
           </div>
