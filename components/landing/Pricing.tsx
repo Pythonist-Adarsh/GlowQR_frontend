@@ -85,11 +85,11 @@ export function Pricing() {
 
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">{plan.name}</h3>
+                  <h3 className="font-display text-xl font-bold text-[var(--text-primary)] whitespace-nowrap">{plan.name}</h3>
                   <p className="mt-2 text-sm text-[var(--text-secondary)]">{plan.desc}</p>
                 </div>
                 {plan.savingsBadge && (
-                  <span className="shrink-0 rounded-full bg-[#1A8A3C]/12 px-3 py-1 text-xs font-bold text-[#1A8A3C] dark:text-[#28b856]">
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-[#1A8A3C]/12 px-3 py-1 text-xs font-bold text-[#1A8A3C] dark:text-[#28b856]">
                     {plan.savingsBadge}
                   </span>
                 )}
@@ -118,7 +118,7 @@ export function Pricing() {
               <button
                 className={`mt-10 w-full rounded-xl py-4 font-bold transition-all active:scale-[0.98] cursor-pointer ${
                   plan.highlighted
-                    ? 'bg-[#1A8A3C] text-white shadow-xl shadow-[#1A8A3C]/20 hover:bg-[#157332]'
+                    ? 'bg-[#1A8A3C] text-white border-2 border-transparent shadow-xl shadow-[#1A8A3C]/20 hover:bg-[#157332]'
                     : 'bg-[var(--bg-secondary)] text-[var(--text-primary)] border-2 border-[var(--border-card)] shadow-sm hover:border-[#1A8A3C]/50'
                 }`}
                 onClick={() => {

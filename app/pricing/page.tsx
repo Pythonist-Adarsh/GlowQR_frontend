@@ -66,7 +66,7 @@ export default function PricingPage() {
             <div className="grid md:grid-cols-3 gap-8">
               {trustStatements.map((statement, idx) => (
                 <div key={idx} className="flex flex-col items-center text-center gap-3">
-                  <div className="shrink-0 bg-green-100 p-3 rounded-full text-green-600">
+                  <div className="shrink-0 bg-[#1A8A3C]/12 p-3 rounded-full text-[#1A8A3C] dark:text-[#28b856]">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <p className="text-sm font-medium text-[var(--text-secondary)] leading-relaxed">
