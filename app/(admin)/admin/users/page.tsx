@@ -85,6 +85,22 @@ export default function UsersPage() {
     }
   };
 
+  const handleGrantTrial = async (userId: number) => {
+    try {
+      const res = await fetch(`/api/admin-proxy/users/${userId}/grant-trial`, {
+        method: 'POST',
+      });
+      if (res.ok) {
+        toast.success('3-day trial granted');
+        fetchUsers();
+      } else {
+        toast.error('Failed to grant trial');
+      }
+    } catch {
+      toast.error('Failed to grant trial');
+    }
+  };
+
   const openDelete = (u: any) => {
     setUserToDelete(u);
     setDeleteModalOpen(true);
@@ -193,6 +209,29 @@ export default function UsersPage() {
                       </span>
                       {u.plan === 'trial' && u.trial_ends_at && (
                         <div className="text-xs mt-1 text-slate-400">Ends: {format(new Date(u.trial_ends_at), 'MMM d, yyyy')}</div>
+                      )}
+                      {(u.trial_blocked || u.duplicate_whatsapp_flag) && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          {u.trial_blocked && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                              Trial Blocked
+                            </span>
+                          )}
+                          {u.duplicate_whatsapp_flag && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                              Duplicate WhatsApp
+                            </span>
+                          )}
+                          {u.trial_blocked && (
+                            <button
+                              type="button"
+                              onClick={() => handleGrantTrial(u.id)}
+                              className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer"
+                            >
+                              Grant trial
+                            </button>
+                          )}
+                        </div>
                       )}
                     </td>
                     <td className="p-4 text-sm text-slate-600">
