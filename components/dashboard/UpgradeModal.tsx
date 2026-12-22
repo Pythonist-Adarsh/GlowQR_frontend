@@ -32,6 +32,7 @@ const PLAN_OPTIONS = [
 export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
   const [selectedPlanId, setSelectedPlanId] = useState<'1-year' | '2-year'>('2-year');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -42,11 +43,13 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
         setSelectedPlanId('2-year');
       }
       setLoading(false);
+      setError(null);
     }
   }, [isOpen]);
 
   const handleContinueToPayment = async () => {
     setLoading(true);
+    setError(null);
     try {
       const accessToken = localStorage.getItem('token');
       const res = await fetch(`${API_BASE_URL}/api/renewal/cashfree/create-order`, {
@@ -62,7 +65,12 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
       });
       
       if (!res.ok) {
-        throw new Error('Failed to create order');
+        const errData = await res.json().catch(() => ({}));
+        const message =
+          typeof errData?.detail === 'string'
+            ? errData.detail
+            : 'Failed to initiate payment. Please try again.';
+        throw new Error(message);
       }
       
       const data = await res.json();
@@ -75,9 +83,14 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
         paymentSessionId: data.payment_session_id
       });
       
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error("Failed to initiate payment. Please try again.");
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Failed to initiate payment. Please try again.';
+      setError(message);
+      toast.error(message);
       setLoading(false);
     }
   };
@@ -133,6 +146,12 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
                     </div>
                   ))}
                 </div>
+
+                {error && (
+                  <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-red-700">
+                    {error}
+                  </div>
+                )}
 
                 <button 
                   onClick={handleContinueToPayment}
