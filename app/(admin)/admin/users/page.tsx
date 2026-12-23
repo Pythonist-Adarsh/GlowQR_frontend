@@ -22,6 +22,7 @@ export default function UsersPage() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [grantingUserId, setGrantingUserId] = useState<number | null>(null);
 
   const fetchUsers = async () => {
     try {
@@ -85,20 +86,34 @@ export default function UsersPage() {
     }
   };
 
-  const handleGrantTrial = async (userId: number) => {
+  const handleGrantTrial = async (u: any) => {
+    const displayName = u.full_name || u.email;
+    if (!window.confirm(`Give ${displayName} a new 3-day trial?`)) return;
+    setGrantingUserId(u.id);
     try {
-      const res = await fetch(`/api/admin-proxy/users/${userId}/grant-trial`, {
+      const res = await fetch(`/api/admin-proxy/users/${u.id}/grant-trial`, {
         method: 'POST',
       });
       if (res.ok) {
         toast.success('3-day trial granted');
         fetchUsers();
       } else {
-        toast.error('Failed to grant trial');
+        const errData = await res.json().catch(() => ({}));
+        toast.error(typeof errData?.detail === 'string' ? errData.detail : 'Failed to grant trial');
       }
     } catch {
       toast.error('Failed to grant trial');
+    } finally {
+      setGrantingUserId(null);
     }
+  };
+
+  const isTrialEnded = (u: any) =>
+    u.plan === 'trial' && Boolean(u.trial_ends_at) && new Date(u.trial_ends_at) <= new Date();
+
+  const canGrantTrial = (u: any) => {
+    if (u.plan === 'basic' || u.plan === 'premium') return false;
+    return u.plan === 'expired' || isTrialEnded(u) || Boolean(u.trial_blocked);
   };
 
   const openDelete = (u: any) => {
@@ -204,13 +219,13 @@ export default function UsersPage() {
                       <div className="text-xs text-slate-500">{u.business?.city || '-'} • {u.business?.category || '-'}</div>
                     </td>
                     <td className="p-4">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${getPlanColor(u.plan)}`}>
-                        {u.plan}
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${getPlanColor(isTrialEnded(u) ? 'expired' : u.plan)}`}>
+                        {isTrialEnded(u) ? 'Trial ended' : u.plan}
                       </span>
                       {u.plan === 'trial' && u.trial_ends_at && (
                         <div className="text-xs mt-1 text-slate-400">Ends: {format(new Date(u.trial_ends_at), 'MMM d, yyyy')}</div>
                       )}
-                      {(u.trial_blocked || u.duplicate_whatsapp_flag) && (
+                      {(u.trial_blocked || u.duplicate_whatsapp_flag || canGrantTrial(u)) && (
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           {u.trial_blocked && (
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
@@ -222,13 +237,14 @@ export default function UsersPage() {
                               Duplicate WhatsApp
                             </span>
                           )}
-                          {u.trial_blocked && (
+                          {canGrantTrial(u) && (
                             <button
                               type="button"
-                              onClick={() => handleGrantTrial(u.id)}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer"
+                              disabled={grantingUserId === u.id}
+                              onClick={() => handleGrantTrial(u)}
+                              className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
                             >
-                              Grant trial
+                              {grantingUserId === u.id ? 'Granting...' : 'Grant trial'}
                             </button>
                           )}
                         </div>
